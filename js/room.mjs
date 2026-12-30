@@ -19,7 +19,33 @@ export const ROOMS = {
   'station-legs': { fy: .8, high: 461, ship: [592, 345, 250], how: 'park', lights: [[664, 205, 80, '#8fe0c0']], dust: ['#e8d8c0', 16] },
   'station-planet': { fy: .22, ship: [430, 108, 190], how: 'hover', lights: [[150, 165, 150, '#7fd0ff']], dust: ['#e8d8c0', 18] },
   // Skies for the clay stations, one for each kind of world. place: the station and your ship are set out to suit the size of the screen.
-  ...Object.fromEntries(WORLDS.map(k => [`space-${k}`, { fy: .18, place: 'space', how: 'hover', lights: [[190, 160, 230, '#bfe0ea']], dust: ['#e6eef0', 18] }])),
+  ...Object.fromEntries(WORLDS.map(k => [`space-${k}`, { pic: `sky-${k}`, fy: .18, place: 'space', how: 'hover', lights: [[190, 160, 230, '#bfe0ea']], dust: ['#e6eef0', 18] }])),
+  'land-bushes': { fy: .62, place: 'land', how: 'park', lights: [[330, 122, 130, LAMP]], dust: ['#f0e2c4', 18] },
+  'land-volcano': { fy: .5, place: 'land', how: 'park', lights: [[250, 170, 90, FIRE], [510, 190, 90, FIRE]], dust: ['#f0d2c4', 18] },
+  'town-hill': { fy: .42, ship: [560, 332, 150], how: 'park', lights: [[390, 230, 190, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-rocks': { fy: .62, ship: [560, 372, 165], how: 'park', lights: [[400, 270, 170, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-castles': { fy: .62, ship: [625, 372, 150], how: 'park', lights: [[390, 270, 210, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-candy': { fy: .62, ship: [330, 376, 150], how: 'park', lights: [[390, 280, 200, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-red': { fy: .6, ship: [400, 372, 150], how: 'park', lights: [[400, 230, 200, LAMP]], dust: ['#f0e2c4', 16] },
+  'land-pink': { fy: .6, place: 'land', how: 'park', lights: [[370, 215, 130, COLD]], dust: ['#f0d2c4', 18] },
+  'town-light': { fy: .5, ship: [360, 340, 150], how: 'park', lights: [[590, 215, 150, LAMP], [215, 235, 110, LAMP]], dust: ['#f0e2c4', 16] },
+  'orbit-green': { fy: .3, sail: true, lights: [], dust: ['#e6eef0', 10] },
+  'town-moons': { fy: .85, ship: [395, 440, 135], how: 'park', lights: [[385, 270, 170, COLD]], dust: ['#f0d2c4', 16] },
+  'land-pebbles': { fy: .7, place: 'land', how: 'park', lights: [[480, 115, 120, LAMP]], dust: ['#f0d2c4', 18] },
+  'land-mushrooms': { fy: .62, place: 'land', how: 'park', lights: [[380, 200, 140, COLD]], dust: ['#f0e2c4', 18] },
+  'town-reef': { fy: .7, ship: [330, 395, 145], how: 'park', lights: [[446, 255, 90, FIRE], [320, 205, 120, COLD]], dust: ['#f0d2c4', 16] },
+  'town-yellow': { fy: .85, ship: [400, 445, 140], how: 'park', lights: [[368, 215, 150, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-pools': { fy: .72, ship: [350, 400, 145], how: 'park', lights: [[395, 205, 140, COLD], [580, 200, 110, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-street': { fy: .62, ship: [395, 388, 150], how: 'park', lights: [[330, 330, 130, LAMP], [520, 320, 120, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-towers': { fy: .34, ship: [425, 318, 140], how: 'park', lights: [[410, 220, 170, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-works': { fy: .72, ship: [560, 402, 140], how: 'park', lights: [[330, 385, 120, LAMP], [480, 380, 120, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-pipes': { fy: .76, ship: [560, 410, 140], how: 'park', lights: [[375, 370, 130, LAMP], [620, 400, 100, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-grey': { fy: .42, ship: [440, 330, 140], how: 'park', lights: [[340, 150, 190, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-moor': { fy: .5, ship: [330, 350, 140], how: 'park', lights: [[320, 270, 170, LAMP]], dust: ['#e6eef0', 16] },
+  orbit: { fy: .3, sail: true, lights: [], dust: ['#e6eef0', 10] },
+  title: { fy: .24, sail: true, lights: [[390, 150, 260, '#7fd0ff']], dust: ['#e6eef0', 14] },
+  'town-desert': { fy: .62, ship: [585, 372, 165], how: 'park', lights: [[320, 270, 220, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-ocean': { fy: .5, ship: [600, 345, 155], how: 'park', lights: [[300, 230, 200, LAMP]], dust: ['#e6eef0', 16] },
   ...Object.fromEntries(WORLDS.map(k => [`sky-${k}`, { fy: .4, sail: true, lights: [], dust: ['#e6eef0', 8] }])),
   ...Object.fromEntries(WORLDS.filter(k => k !== 'gas').map(k => [`land-${k}`, { fy: .8, place: 'land', how: 'park', lights: [[430, 330, 230, LAMP]], dust: ['#f0e2c4', 18] }])),
   hangar: { fy: .66, ship: [424, 335, 350], how: 'hang', ropes: [[307, 224], [540, 268]], lights: [[70, 272, 70, LAMP], [122, 277, 60, LAMP], [298, 291, 50, LAMP], [429, 287, 70, LAMP], [671, 282, 60, LAMP]], dust: ['#ffe0b0', 16] },
@@ -77,13 +103,14 @@ const held = new Map(), model = n => { let m = held.get(n); if (!m) { m = new Im
 const mirror = s => ({ ...s, fy: s.fy, ship: s.ship && [WIDE - s.ship[0], ...s.ship.slice(1)], lights: s.lights.map(([x, ...l]) => [WIDE - x, ...l]) });
 export function createRoom(stage, guest = () => {}) {
   const img = document.createElement('img'), air = document.createElement('canvas'), c = air.getContext('2d'), front = document.getElementById('view'); img.id = 'room'; air.id = 'air'; img.alt = ''; img.draggable = false; img.hidden = air.hidden = true; air.setAttribute('aria-hidden', 'true'); stage.append(img, air);
-  let name = null, spec = null, args = {}, on = null, who = null, clay_ = null, pose = 0, turn = 0, laid = '', moored = null, afloat = false, made = false; const ahead = new Set(), url = n => `assets/rooms/${n}.webp`;
+  let name = null, spec = null, args = {}, on = null, who = null, clay_ = null, pose = 0, turn = 0, laid = '', moored = null, afloat = false, made = false; const ahead = new Set(), url = n => `assets/rooms/${ROOMS[n]?.pic || n}.webp`;
   const seat = w => { if (w === who) return; who = w; clay_ = w ? lookOf(w) : null; clay_?.files.forEach(model); const g = w && !clay_ && spec.guest ? w : null; stage.classList.toggle('guest', !!g); if (!g) front.style.cssText = ''; laid = ''; guest(g); };
   const moor = id => { id = id && (spec.ship || spec.place) ? id : null; if (id === moored) return; moored = id; made = CLAY_SHIPS.includes(id); if (made) model(`ship-${id}`); const deep = id && !made; stage.classList.toggle('guest', !!deep); if (!deep) front.style.cssText = ''; laid = ''; afloat = !!guest(null, deep && { ship: id, how: spec.how }); };
   // Where the ship goes, as the middle and size of a square; and where a clay station goes, as its middle, its foot and the room it has.
   const across = (u, x0, W) => x0 + W * (args.flip ? 1 - u : u), berth = (x0, y0, W, H) => spec.ship || (spec.place === 'land' ? [across(args.station ? .17 : .6, x0, W), y0 + H * .7, Math.min(W * .3, H * .75)] : [across(.86, x0, W), y0 + H * .34, Math.min(W * .3, H * .8)]);
   const sail = createSail(c, model);
-  function dock(t, x0, y0, W, H) { // the clay station, and a clay ship beside it
+  function dock(t, x0, y0, W, H) { // the world below, the clay station, and a clay ship beside it
+    if (args.world) sail.world(args.world, args.flip ? WIDE - 194 : 194, 164, 340);
     const m = spec.place && args.station && model(`station-${args.station}`); if (m) { const land = spec.place === 'land', p = m.naturalWidth / m.naturalHeight, tall = Math.min(H * (land ? .9 : .92), W * (land ? .66 : .6) / p), wide = tall * p, x = across(land ? .62 : .47, x0, W), y = land ? y0 + H * .98 - tall / 2 : y0 + H * .5 + Math.sin(t * .35) * 1.6; if (land) { c.fillStyle = '#120a0866'; c.beginPath(); c.ellipse(x, y + tall * .43, wide * .53, tall * .1, 0, 0, 7); c.fill(); } c.save(); c.translate(x, y); if (args.flip) c.scale(-1, 1); c.drawImage(m, -wide / 2, -tall / 2, wide, tall); c.restore(); }
     const s = moored && made && model(`ship-${moored}`); if (!s) return; const [X, Y, Z] = berth(x0, y0, W, H), p = s.naturalWidth / s.naturalHeight, wide0 = Math.min(Z * (spec.how === 'hang' ? .76 : .78), Z * .62 * p), still = spec.how === 'park';
     // come: how far in it is, from 0 far off to 1 in its place. It lands straight down, and glides in to a station from the near side.
@@ -116,7 +143,7 @@ export function createRoom(stage, guest = () => {}) {
     show(n, more = {}) {
       on = null; if (n === name && !more.flip === !args.flip) { args = more; if (more.who && more.who === who) pose++; else { pose = 0; seat(more.who || null); } if (!spec.sail) moor(more.ship); if (more.foes) sail.needs(more).forEach(model); return Promise.resolve(true); }
       if (name) { seat(null); moor(null); } const mine = ++turn; name = n; spec = more.flip ? mirror(ROOMS[n]) : ROOMS[n]; args = more; pose = 0; laid = ''; if (more.station) model(`station-${more.station}`); more.notes?.forEach(x => lookOf(x.who)?.files.slice(0, 1).forEach(model)); const p = new Image(), soon = f => f && (model(f), held.get(f).decode().catch(() => {})); p.src = url(n); stage.classList.add('room'); // nothing else shows while it loads
-      return Promise.all([p.decode(), ...(ROOMS[n].sail ? sail.needs(more).map(soon) : []), soon(more.station && `station-${more.station}`), soon(CLAY_SHIPS.includes(more.ship) && ROOMS[n].how && `ship-${more.ship}`)]).then(() => { if (mine !== turn) return true; img.src = p.src; img.classList.toggle('flip', !!more.flip); laid = ''; img.hidden = air.hidden = false; stage.classList.add('room'); if (!who) seat(args.who || null); if (!spec.sail) moor(args.ship); return true; }, () => { if (mine !== turn) return true; off(); return false; });
+      return Promise.all([p.decode(), ...(ROOMS[n].sail ? sail.needs(more).map(soon) : []), soon(more.station && `station-${more.station}`), soon(more.world && `planet-${more.world}`), soon(CLAY_SHIPS.includes(more.ship) && ROOMS[n].how && `ship-${more.ship}`)]).then(() => { if (mine !== turn) return true; img.src = p.src; img.classList.toggle('flip', !!more.flip); laid = ''; img.hidden = air.hidden = false; stage.classList.add('room'); if (!who) seat(args.who || null); if (!spec.sail) moor(args.ship); return true; }, () => { if (mine !== turn) return true; off(); return false; });
     },
     hide() { turn++; off(); },
     look(id) { on = id; if (args.ships?.includes(id)) { args.ship = id; if (name && !img.hidden) moor(id); } const w = args.faces?.[id]; if (w && name && !img.hidden) seat(w); else if (w) args.who = w; },

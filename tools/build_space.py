@@ -1,5 +1,5 @@
 # Needs numpy, pillow and opencv. python tools/build_space.py <folder of clay pictures>
-# Makes the skies the clay stations stand in front of: the clay planet out of station-planet.webp, in the colours of each kind of world, over clay stars; and for ports on the ground, lumpy clay land.
+# Makes the clay skies, one for each kind of world; the clay planet out of station-planet.webp in each world's colours; and lumpy clay land.
 import os,sys; import numpy as np, cv2; from PIL import Image
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/rooms'); CLAY=OUT[:-5]+'clay'; W,H=1152,768
 src=np.asarray(Image.open(os.path.join(sys.argv[1],'station-planet.webp')).convert('RGB')).astype('float32'); cx,cy,r=150,167,103
@@ -19,13 +19,11 @@ for i,(k,(main,lump,sky,land)) in enumerate(KINDS.items()):
     for _ in range(230): # clay stars, the near ones out of focus
         px,py,q=g.random()*W,g.random()*H,g.random()**5*7+1.3; soft=.7+q*.3; x0,y0=int(px-q*3-4),int(py-q*3-4); x1,y1=int(px+q*3+5),int(py+q*3+5); x0,y0=max(0,x0),max(0,y0); d=np.hypot(X[y0:y1,x0:x1]-px,Y[y0:y1,x0:x1]-py); m=((q-d)/soft+.5).clip(0,1)[...,None]*(.45+.4*g.random()); shade=(1-.5*((X[y0:y1,x0:x1]-px)+(Y[y0:y1,x0:x1]-py))/q/2.4).clip(.4,1.3)[...,None]; col=C(lump) if g.random()<.24 else C('#dce6e4'); a[y0:y1,x0:x1]=a[y0:y1,x0:x1]*(1-m)+col*shade*m
     def save(a,name,to=OUT): f=os.path.join(to,name+'.webp'); Image.fromarray(a.clip(0,255).astype('uint8')).save(f,quality=80,method=6); print(name,os.path.getsize(f)//1024,'KB')
-    save(a,'sky-'+k); bare=a.copy()
+    save(a,'sky-'+k)
     b=light**(1.0 if k!='ice' else .8)*1.25; p=(C(main)*(1-warm)+C(lump)*warm)*b
     if k=='gas': band=(.5+.5*np.sin(v*11+.5*np.sin(u*4)))[...,None]; p=(C(main)*(1-band)+C(lump)*band*.9+C(main)*band*.1)*b
     if k=='lava': p+=warm*light*np.array([90,30,0])
     p=p.clip(0,255); save(cv2.resize(np.dstack([p,body*255]).astype('float32'),(440,440),interpolation=cv2.INTER_AREA),'planet-'+k,CLAY) # on its own, for scenes where it moves
-    size=round(2*170*1.5); p,m=(cv2.resize(q.astype('float32'),(size,size),interpolation=cv2.INTER_AREA) for q in (p,body)); m=m[...,None]; x0,y0=round(24*1.5),round(-6*1.5); yy=max(0,-y0); a[y0+yy:y0+size,x0:x0+size]=a[y0+yy:y0+size,x0:x0+size]*(1-m[yy:])+p[yy:]*m[yy:]
-    save(a,'space-'+k)
     if land:
         z=lumps(4,i+40); near=((Y-H*.56)/(H*.44)).clip(0,1); z=z*(.35+near*1.2); edge=H*.60+z[int(H*.6)]*1.6; gy,gx=np.gradient(z); L=(.62-gx*.55-gy*.8).clip(.12,1.35); L=cv2.GaussianBlur(L,(0,0),1.2); pits=(np.random.default_rng(i).random((H,W))>.9985).astype('float32'); L*=1-cv2.GaussianBlur(pits,(0,0),2.2)*9
         q=C(land)*L[...,None]*(.55+.5*near[...,None]); haze=np.exp(-near*7)[...,None]*.4; q=q*(1-haze)+s*2.4*haze; m=((Y-edge)/2.5+.5).clip(0,1)[...,None]; a=a*(1-m)+q*m

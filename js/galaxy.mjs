@@ -86,7 +86,7 @@ export function detail(id) {
   }
   if (d.stations.length) { // a port on the ground, always last in the list so older saves still point at the right place
     const q = rng(hashText(id + 'ground')), own = PORTS[s.name] || w?.p, body = own ? own[1] : d.bodies.findIndex((b, i) => b.type !== 'gas' && b.type !== 'lava' && d.stations.some(x => x.body === i));
-    if (own || (!w && body >= 0 && q() < .75)) d.stations.push({ name: own ? own[0] : `${pick(q, FIELD)} ${pick(q, GROUND)}`, body, shape: 'ground', ground: true, trade: own ? own[2] : pick(q, d.stations[0].trade === 'outpost' ? ['outpost'] : TRADES), about: own?.[3] || 'Boots on real ground, and weather if you are lucky.' });
+    if (own || (!w && body >= 0 && q() < .75)) d.stations.push({ name: own ? own[0] : `${pick(q, FIELD)} ${pick(q, GROUND)}`, body, shape: 'ground', ground: true, trade: own ? own[2] : pick(q, d.stations[0].trade === 'outpost' ? ['outpost'] : TRADES), about: own?.[3] || 'Boots on real ground, and weather if you are lucky.' }), d.bodies[body].port = true;
   }
   { // some systems have a belt of rocks between two worlds
     const q = rng(hashText(id + 'belt')), n = d.bodies.length; if (s.name === 'Sol') d.belt = { name: 'The Pebble Road', au: 2.7, after: 3 }; else if (n > 1 && q() < .4) { const i = Math.floor(q() * (n - 1)); d.belt = { name: `${s.name} belt`, au: +Math.sqrt(d.bodies[i].au * d.bodies[i + 1].au).toFixed(2), after: i }; }

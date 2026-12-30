@@ -1,16 +1,18 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { existsSync, statSync } from 'node:fs';
-import { ROOMS, HAS_MODEL } from '../js/room.mjs'; import { lookOf, PEOPLE, TOWN, TOWNSFOLK, CLAY_SHIPS, OTHER_SHIPS, STATIONS, WORLDS, portPic } from '../js/clay.mjs'; import { FROGS, TELLIES, kindOf } from '../js/folk.mjs'; import { CAST } from '../js/story.mjs'; import { LOCAL } from '../js/local.mjs'; import { TRADES, GEAR, SHIPS } from '../js/rules.mjs';
+import { ROOMS, HAS_MODEL } from '../js/room.mjs'; import { lookOf, PEOPLE, TOWN, TOWNSFOLK, CLAY_SHIPS, OTHER_SHIPS, STATIONS, WORLDS, ALL_WORLDS, portPic, worldOf } from '../js/clay.mjs'; import { FROGS, TELLIES, kindOf } from '../js/folk.mjs'; import { CAST } from '../js/story.mjs'; import { LOCAL } from '../js/local.mjs'; import { TRADES, GEAR, SHIPS } from '../js/rules.mjs';
 test('every kind of station has its own market, and every room its picture', () => {
   for (const k in TRADES) assert.ok(ROOMS['market-' + k], k);
-  for (const k in ROOMS) { const f = new URL(`../assets/rooms/${k}.webp`, import.meta.url); assert.ok(existsSync(f), k); assert.ok(statSync(f).size < 200e3, `${k} is quick to load`); }
+  for (const k in ROOMS) { const f = new URL(`../assets/rooms/${ROOMS[k].pic || k}.webp`, import.meta.url); assert.ok(existsSync(f), k); assert.ok(statSync(f).size < 200e3, `${k} is quick to load`); }
 });
 test('every clay ship and station is on disk, and every port has a picture', () => {
   for (const s of CLAY_SHIPS) { assert.ok(SHIPS[s], s); assert.ok(existsSync(new URL(`../assets/clay/ship-${s}.webp`, import.meta.url)), s); }
   for (const s of OTHER_SHIPS) assert.ok(existsSync(new URL(`../assets/clay/ship-${s}.webp`, import.meta.url)), s);
+  for (const k of ALL_WORLDS) assert.ok(existsSync(new URL(`../assets/clay/planet-${k}.webp`, import.meta.url)), k);
+  for (const type of WORLDS) for (const port of [false, true]) for (const ring of [false, true]) for (let seed = 0; seed < 20; seed++) assert.ok(ALL_WORLDS.includes(worldOf({ type, port, ring, seed })), type);
   for (const k of WORLDS) { assert.ok(ROOMS[`sky-${k}`], k); assert.ok(existsSync(new URL(`../assets/clay/planet-${k}.webp`, import.meta.url)), k); }
   for (const s of [...STATIONS, 'reef']) assert.ok(existsSync(new URL(`../assets/clay/station-${s}.webp`, import.meta.url)), s);
   const seen = new Set(); for (const type of ['garden', 'gas', 'rock', 'ocean', 'lava', 'ice', 'desert']) for (const ground of [false, true]) for (let i = 0; i < 40; i++) { const p = portPic('Star ' + i, i % 3, { name: 'Port ' + i, ground }, { type }); assert.ok(ROOMS[p.name], p.name); seen.add(p.station || p.name); }
-  assert.equal(seen.size, STATIONS.length + 4); const [a, b] = [0, 1].map(at => portPic('Sol', at, { name: 'x' }, { type: 'gas' })); assert.notEqual(a.station || a.name, b.station || b.name);
+  assert.equal(seen.size, STATIONS.length + 22); const [a, b] = [0, 1].map(at => portPic('Sol', at, { name: 'x' }, { type: 'gas' })); assert.notEqual(a.station || a.name, b.station || b.name);
 });
 test('every piece of gear has a model for the workbench', () => assert.deepEqual(HAS_MODEL.slice().sort(), Object.keys(GEAR).sort()));
 test('every frog and TV-head has a clay model on disk, and nobody else is given one', () => {

@@ -1,7 +1,7 @@
 // Screens and switches. Every screen is a picture, a few words and up to eight choices.
 import { lens } from './icons.mjs';
 import { createRoom } from './room.mjs';
-import { lookOf, portPic, WORLDS } from './clay.mjs';
+import { lookOf, portPic, worldOf, starOf, WORLDS } from './clay.mjs';
 import { about, aboutSystem } from './after.mjs';
 import { createScene } from './scene.mjs';
 import * as R from './rules.mjs';
@@ -45,22 +45,26 @@ addEventListener('blur', () => scan.clearKeys()); document.addEventListener('vis
 let guest = null; const room = createRoom($('stage'), (who, berth) => { guest = who || berth; if (who) scene?.show('guest', { who }); if (berth) scene?.show('moored', berth); return !!scene; }), seen = () => { $('stage').hidden = !scene && !room.on; };
 // The same scenes in clay: which painted sky or port, and what happens in front of it. Null for the few that are still drawn in 3D.
 const kindOfWorld = (body, sys) => body?.type || WORLDS[hashText('sky' + sys?.name) % WORLDS.length], portOf = (sys, st, body) => portPic(sys.name, Math.max(0, detail(sys.id).stations.findIndex(x => x.name === st.name)), st, body);
+const landOf = b => b.type === 'garden' ? 'land-bushes' : b.type === 'ocean' ? 'land-volcano' : b.type === 'rock' && b.seed % 3 ? ['land-pebbles', 'land-pink'][b.seed % 3 - 1] : b.type === 'desert' && b.seed % 2 ? 'land-mushrooms' : `land-${b.type}`;
 const CLAY = {
-  space: ({ sys, body, ship }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'space', kind: body?.type, ship }),
-  surface: ({ body, st, ship }) => st ? null : { name: `land-${body.type}`, ship },
-  battle: ({ me, foes, log, range, body, sys }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'battle', kind: body?.type, me, foes, log, range }),
+  title: () => ({ name: 'title', scene: 'title', ship: g?.ship || 'wren' }),
+  map: ({ centre, list, here, range, course = [] }) => ({ name: `sky-${kindOfWorld(null, here)}`, scene: 'map', centre, list, near: list.near || [], here, range, course: course.slice(0, 40).map(system), ship: g.ship }),
+  worlds({ sys }) { const d = detail(sys.id); return { name: `sky-${kindOfWorld(null, sys)}`, scene: 'worlds', star: starOf(sys), belt: d.belt, bodies: d.bodies.map(b => ({ name: b.name, world: worldOf(b), size: b.size, turn: b.seed % 7 })), stations: d.stations.map((st, n) => ({ n, name: st.name, body: st.body, pic: portOf(sys, st, d.bodies[st.body]).station || 'grey' })) }; },
+  space: ({ sys, body, ship }) => ['ocean-10', 'ice-6', 'ice-7', 'garden-16'].includes(worldOf(body)) ? { name: body.type === 'garden' ? 'orbit-green' : 'orbit', scene: 'space', low: true, ship } : ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'space', kind: worldOf(body), ship }),
+  surface: ({ body, st, ship }) => st ? null : { name: landOf(body), ship },
+  battle: ({ me, foes, log, range, body, sys }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'battle', kind: worldOf(body), me, foes, log, range }),
   jump: ({ from, to, ship, progress }) => ({ name: `sky-${kindOfWorld(null, from)}`, scene: 'jump', next: kindOfWorld(null, to), ship, come: progress }),
-  flight({ sys, from, to, ship, progress }) { const end = w => ({ kind: w.body?.type, station: w.st ? portOf(sys, w.st, w.body).station : null, belt: !w.body && !w.st }), a = kindOfWorld(from.body, sys), b = kindOfWorld(to.body, sys); return { name: `sky-${a}`, scene: 'flight', from: end(from), to: end(to), next: a === b ? null : b, ship, come: progress }; },
-  steer: ({ f, sys, body, ship }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'steer', kind: body?.type, f, ship }),
+  flight({ sys, from, to, ship, progress }) { const end = w => ({ kind: worldOf(w.body), station: w.st ? portOf(sys, w.st, w.body).station : null, belt: !w.body && !w.st }), a = kindOfWorld(from.body, sys), b = kindOfWorld(to.body, sys); return { name: `sky-${a}`, scene: 'flight', from: end(from), to: end(to), next: a === b ? null : b, ship, come: progress }; },
+  steer: ({ f, sys, body, ship }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'steer', kind: worldOf(body), f, ship }),
   align: ({ f, sys, body, st, ship }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'align', ground: !!st?.ground, f, ship }),
   belt: ({ sys, rocks, ship }) => ({ name: `sky-${kindOfWorld(null, sys)}`, scene: 'belt', rocks, ship }),
   bay: ({ sys, st, body, ship, progress }) => ({ ...portOf(sys, st, body), ship, come: progress }),
-  descend: ({ sys, st, body, ship, progress, up }) => ({ ...(st ? portOf(sys, st, body) : { name: `land-${body.type}` }), ship, come: up ? () => 1 - progress() : progress }),
+  descend: ({ sys, st, body, ship, progress, up }) => ({ ...(st ? portOf(sys, st, body) : { name: landOf(body) }), ship, come: up ? () => 1 - progress() : progress }),
 };
 // A voyage is several of them in a row; each shows when its turn comes.
 let voyage = null; function sailOn() { const v = voyage; if (!v) return; const all = v.parts.reduce((a, q) => a + q[2], 0); let at = v.progress() * all, i = 0; while (i < v.parts.length - 1 && at >= v.parts[i][2]) at -= v.parts[i++][2]; if (i === v.i) return; const go = i, before = v.parts.slice(0, i).reduce((a, q) => a + q[2], 0); v.i = i; const [n, a, secs] = v.parts[i]; room.show(...(p => [p.name, p])(CLAY[n]({ ...a, progress: () => Math.max(0, Math.min(1, (v.progress() * all - before) / secs)) }))).then(ok => { if (!ok && voyage === v && v.i === go) { voyage = null; scene?.show('voyage', v); } seen(); }); }
 const picture = (name, args) => { looked = null; drew = 0; voyage = null;
-  if (name === 'voyage') { voyage = { ...args, i: -1 }; const ps = args.parts.map(([n, a]) => CLAY[n]({ ...a, progress: () => 0 })); room.fetch(ps.map(p => p.name)); room.ready(ps.flatMap(p => [p.station && `station-${p.station}`])); sailOn(); score(name, args); return seen(); }
+  if (name === 'voyage') { voyage = { ...args, i: -1 }; const ps = args.parts.map(([n, a]) => CLAY[n]({ ...a, progress: () => 0 })); room.fetch(ps.map(p => p.name)); room.ready(ps.flatMap(p => [p.station && `station-${p.station}`, p.world && `planet-${p.world}`])); sailOn(); score(name, args); return seen(); }
   const own = CLAY[name]?.(args); if (own) { room.show(own.name, own).then(ok => { if (!ok) scene?.show(name, args); seen(); }); score(name, args); return seen(); } if (!scene && name === 'yard') { name = 'room'; args = { name: 'shipyard' }; } if (!scene && name === 'tale') { name = 'room'; args = { name: args.at || 'story' }; } if (name === 'room') { room.show(args.name, args).then(ok => { if (!ok && args.or) scene?.show(...args.or); seen(); }); if (args.or) score(...args.or); } else { room.hide(); scene?.show(name, args); score(name, args); } seen(); };
 // Which tune belongs to a picture. Maps and lists keep whatever is playing.
 function score(name, a = {}) { if (name === 'title' || name === 'tower') sound.mood('title'); else if (name === 'battle') sound.mood('battle'); else if (['space', 'voyage', 'jump', 'belt', 'steer', 'align'].includes(name)) sound.mood('space'); else if (name === 'surface') a.st ? sound.mood('ground') : sound.mood('wild'); else if (name === 'descend' && !a.st) sound.mood('wild'); else if (['dock', 'bay'].includes(name)) sound.mood('station', A.power(g.sys)); }

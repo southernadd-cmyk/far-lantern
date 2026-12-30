@@ -41,10 +41,51 @@ export const OTHER_SHIPS = ['raider', 'jackal', 'hook', 'brute', 'spear', 'finch
 export const STATIONS = ['grey', 'long', 'three', 'telescope', 'castle', 'tether', 'dome', 'island', 'hammer', 'raft', 'spire'];
 // Which picture a port gets: neighbours in one system never share one, and it is the same on every visit.
 export const WORLDS = ['garden', 'gas', 'rock', 'ocean', 'lava', 'ice', 'desert'];
+// How each world looks: the same one every time it is seen. Worlds with a port on the ground have a town all over them.
+const LOOKS = { garden: ['', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], gas: ['', 1, 2, 3, 4, 5, 6, 7, 8], rock: ['', 1, 2, 3, 4, 5], ocean: ['', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], lava: ['', 1, 2, 3], ice: ['', 1, 2, 3, 4, 5, 6, 7], desert: ['', 1, 2, 3, 4, 5] }, TOWNS = { garden: [2, 3, 8, 10, 11, 13, 14, 16], ocean: [4, 5, 7, 9, 12, 15, 17], desert: [6, 18, 12, 21], rock: [1, 16, 19, 20, 21], ice: [1, 7, 17] }, RINGS = ['gas-r1', 'gas-r2'];
+export const ALL_WORLDS = [...Object.entries(LOOKS).flatMap(([k, l]) => l.map(n => n ? `${k}-${n}` : k)), ...RINGS, 'earth', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map(n => `city-${n}`)];
+export const SPAN = { 'gas-r1': 1.24, 'gas-r2': 1.34, 'city-1': .95, 'city-4': 1.2, 'city-6': 1.25, 'city-8': 1.4 }; // rings and towers stick out: how wide the picture is, against the ball
+export function worldOf(b) { if (!b) return null; if (b.name === 'Earth') return 'earth'; const n = (b.seed || 0) >>> 0, l = b.port && TOWNS[b.type]; if (l) return `city-${l[n % l.length]}`; if (b.ring) return RINGS[n % 2]; const k = LOOKS[b.type] || LOOKS.rock, i = k[n % k.length]; return i ? `${b.type}-${i}` : LOOKS[b.type] ? b.type : 'rock'; }
+export const starOf = s => ({ O: 'blue', B: 'blue', A: 'white', F: 'white', D: 'white', G: 'yellow', K: 'orange' })[s?.cls?.[0]] || 'red';
+const PORTS = { garden: ['town-hill', 'town-ocean', 'town-light', 'town-castles'], ocean: ['town-reef', 'town-light', 'town-ocean', 'town-rocks', 'town-hill'], desert: ['town-yellow', 'town-desert', 'town-rocks', 'town-red'], rock: ['town-street', 'town-towers', 'town-works', 'town-pipes', 'town-grey', 'town-moor', 'town-moons', 'town-desert', 'town-rocks', 'town-candy', 'town-red'], ice: ['town-pipes', 'town-pools', 'town-moons', 'town-rocks', 'town-hill', 'town-candy'] };
+// The places with names of their own are dealt their pictures by hand, so that neighbours never look alike.
+const SET = Object.fromEntries(Object.entries({
+  'town-candy': ["Mustn't Grumble","Curtsey"],
+  'town-castles': ["Cracker Cross","High Noon"],
+  'town-grey': ["Paper Hats","Cave Canem"],
+  'town-desert': ["You Are Here","Guided Tour"],
+  'town-hill': ["Garden Fence","Fish Friday"],
+  'town-light': ["Core and Pip","Walnut Shore"],
+  'town-moons': ["Cushion Town","Found You"],
+  'town-moor': ["Cupped Hands","Toast Rack"],
+  'town-pipes': ["Pennyweight","Windbreak"],
+  'town-pools': ["Peace Offering","Number One"],
+  'town-ocean': ["Keel Common","Safe Harbour"],
+  'town-red': ["Doorstep","Hay Bales"],
+  'town-rocks': ["Saltmarsh Field","Greasepaint"],
+  'town-street': ["Instruction Manual","Building Blocks"],
+  'town-towers': ["Hatpin","Proof"],
+  'town-works': ["Tumbledown","Scorch Marks"],
+  'town-yellow': ["Blindfold Yard","Powder Flats"],
+  'town-reef': ["Inkpot Lane","Drizzle"],
+  'land-rock': ["Inkwell"],
+  'station-legs': ["Slipper Row"],
+  'land-ocean': ["Mitten Harbour","Sensible Shoes"],
+  'land-garden': ["Long Table","Steady On"],
+  'land-desert': ["Boot Scraper","Ticket Hall"],
+  'land-ice': ["Patch and Darn"],
+  'grey': ["No Rush"],
+  'telescope': ["Borrowed Sugar","Drawn Blinds"],
+  'dome': ["After You"],
+  'raft': ["Lost Umbrella"],
+  'castle': ["Sandwich Bench"],
+  'island': ["Napkin"]
+}).flatMap(([k, l]) => l.map(n => [n, k])));
 export function portPic(system, at, st, body) {
   const n = hashText('port' + system) + at, flip = hashText('way' + st.name) % 2 === 1, type = body?.type || 'rock';
-  if (st.ground) return n % 2 || type === 'gas' || type === 'lava' ? { name: 'station-legs', flip } : { name: `land-${type}`, station: 'reef', flip };
-  const all = [...STATIONS, 'pier', ...(type === 'ocean' ? ['planet'] : [])], s = all[n % all.length]; return s === 'pier' || s === 'planet' ? { name: `station-${s}`, flip } : { name: `space-${type}`, station: s, flip };
+  const own = SET[st.name]; if (own && st.ground) return own.startsWith('land-') ? { name: own, station: 'reef', flip } : { name: own, flip };
+  if (st.ground) return type === 'gas' || type === 'lava' || n % 4 === 1 ? { name: 'station-legs', flip } : n % 4 !== 3 ? { name: PORTS[type][(n >>> 2) % PORTS[type].length], flip } : { name: `land-${type}`, station: 'reef', flip };
+  const all = [...STATIONS, 'pier', ...(type === 'ocean' ? ['planet'] : [])], s = own || all[n % all.length]; return s === 'pier' || s === 'planet' ? { name: `station-${s}`, flip } : { name: `space-${type}`, station: s, world: worldOf(body) || 'rock', flip };
 }
 export const TOWNSFOLK = 36;
 export function lookOf(who) {
