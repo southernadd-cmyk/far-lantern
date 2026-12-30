@@ -1,7 +1,8 @@
 // Screens and switches. Every screen is a picture, a few words and up to eight choices.
 import { lens } from './icons.mjs';
 import { createRoom } from './room.mjs';
-import { lookOf, portPic, worldOf, starOf, WORLDS } from './clay.mjs';
+import { lookOf, portPic, lookNow, worldOf, starOf, WORLDS } from './clay.mjs';
+import { noticed } from './again.mjs';
 import { about, aboutSystem } from './after.mjs';
 import { createScene } from './scene.mjs';
 import * as R from './rules.mjs';
@@ -121,11 +122,12 @@ function heading(t, words = 'Go to') {
 
 // ---- Where you are ----
 function home(news = '') {
-  game.dataset.playing = '1'; if (g.story.tail) return after(0); if (g.event) return g.event.fight ? battle() : trouble(); const told = A.arrive(g); if (told.some(x => /paid you/.test(x))) sound.play('job', .4); news = [news, ...told].filter(Boolean).join(' '); if (g.goal && there(g.goal)) g.goal = null; save(); const s = R.here(g), d = detail(s.id), st = R.station(g), body = R.bodyAt(g), say = t => [news, t].filter(Boolean).join(' '), next = g.course[0], tale = S.here(g), lack = tale && S.missing(g, tale), chore = L.here(g), todo = R.docked(g) ? L.waiting(g, g.sys).length : 0;
+  game.dataset.playing = '1'; if (g.story.tail) return after(0); if (g.event) return g.event.fight ? battle() : trouble(); const told = A.arrive(g); if (told.some(x => /paid you/.test(x))) sound.play('job', .4); news = [news, ...told].filter(Boolean).join(' '); if (g.goal && there(g.goal)) g.goal = null; save(); const s = R.here(g), d = detail(s.id), st = R.station(g), body = R.bodyAt(g), look = st && lookNow(st, g.trips || 0), odd = look ? noticed(g, `${g.sys}/${g.at}`, st.name, look, st.ground) : '', say = t => [news, t].filter(Boolean).join(' '), next = g.course[0], tale = S.here(g), lack = tale && S.missing(g, tale), chore = L.here(g), todo = R.docked(g) ? L.waiting(g, g.sys).length : 0;
   const story = chore && (!tale || lack || !L.missing(g, chore)) ? { id: 'local', label: `Job: ${L.text(chore).title}`, note: L.missing(g, chore) ? 'You need to bring something' : L.stepOf(chore).who === 'you' ? 'This is the place' : `${L.stepOf(chore).who} is here`, activate: () => errand(chore) } : tale && { id: 'story', label: `Story: ${S.title(g, tale)}`, note: lack ? 'You need to bring something' : 'Someone wants to talk to you', activate: () => tell(0) };
   const onward2 = !story && heading(g.goal, 'Carry on to'), onNext = next && !story && !onward2 && { id: 'next', label: `Jump to ${system(next).name}`, note: `${many(g.course.length, 'jump')} to ${system(g.course.at(-1)).name}`, activate: () => star(next, () => home()) }, map = { id: 'map', label: 'Star map', note: 'Choose another star', activate: () => chart() }, log = { id: 'log', label: 'Logbook', note: 'Journey, settings, title', activate: () => logbook() };
+  if (look) save(); // so that it is not said twice
   if (st) room.fetch(['market-' + st.trade, 'shipyard', 'gear', 'cabin', 'notice-board', 'crew', 'story', dockPic(st, body)[1].name, 'shipyard-hooks', 'hangar', `sky-${kindOfWorld(null, s)}`]); // ready before they are asked for
-  if (st) return show(st.name, say(`${about(g, g.sys, g.at, st.about)} This ${R.TRADES[st.trade].name} is ${st.ground ? 'on' : 'above'} ${body.name}, ${aWorld(body.type)}.${A.fineHere(g) ? ' You owe a fine here: pay it at the shipyard.' : ''}`), [story, onward2, { id: 'board', label: 'Notice board', note: todo ? 'A special job, only here' : many(A.offers(g).length, 'job') + ' today', activate: () => board() }, { id: 'market', label: 'Market', note: 'Buy and sell', activate: () => market() },
+  if (st) return show(st.name, say(`${about(g, g.sys, g.at, st.about)} This ${R.TRADES[st.trade].name} is ${st.ground ? 'on' : 'above'} ${body.name}, ${aWorld(body.type)}.${A.fineHere(g) ? ' You owe a fine here: pay it at the shipyard.' : ''}${odd && ' ' + odd}`), [story, onward2, { id: 'board', label: 'Notice board', note: todo ? 'A special job, only here' : many(A.offers(g).length, 'job') + ' today', activate: () => board() }, { id: 'market', label: 'Market', note: 'Buy and sell', activate: () => market() },
     R.fuelNeed(g) > 0 && { id: 'fuel', label: 'Fill up with fuel', note: g.money < R.FUEL ? 'Not enough marks' : `${num(Math.min(R.fuelCost(g), Math.floor(g.money / R.FUEL) * R.FUEL))} marks`, activate() { const n = R.refuel(g); if (n) sound.play('coins'); save(); home(n ? 'Fuel aboard.' : 'You need marks to buy fuel. Sell something, or call the fuel boat from the Logbook.'); } },
     onNext, map, { id: 'go', label: 'Fly to…', note: `Places in ${s.name}`, activate: () => places() }, { id: 'yard', label: 'Shipyard', note: g.hull < R.maxHull(g) * .7 ? 'Your hull needs mending' : 'Repairs, gear, ships, crew', activate: () => yard() }, log], { pic: dockPic(st, body) });
   const people = d.stations.length ? `${many(d.stations.length, 'station')} here.` : d.bodies.length ? 'Nobody lives here.' : 'There is nothing here but the light.';

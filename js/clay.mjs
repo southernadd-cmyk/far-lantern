@@ -38,7 +38,9 @@ export const TOWN = {
 export const CLAY_SHIPS = ['wren', 'drover', 'heron', 'ox', 'thistle', 'magpie', 'bellwether', 'kestrel', 'firetail', 'tortoise', 'halberd', 'packhorse', 'cathedral'];
 // Everybody else who flies about.
 export const OTHER_SHIPS = ['raider', 'jackal', 'hook', 'brute', 'spear', 'finch', 'patrol', 'trader1', 'trader2', 'trader3'];
-export const STATIONS = ['grey', 'long', 'three', 'telescope', 'castle', 'tether', 'dome', 'island', 'hammer', 'raft', 'spire'];
+export const STATIONS = ['grey', 'long', 'three', 'telescope', 'castle', 'tether', 'dome', 'island', 'hammer', 'raft', 'spire', 'wand', 'totem', 'causeway', 'terrace', 'palace', 'parade', 'minarets', 'liner'];
+// These belong to one place each. Where there are several, they take turns, as the towns do.
+export const OWN_STATIONS = { 'Lost Umbrella': [1, 2, 3, 4, 5].map(n => `umbrella-${n}`), 'The Dairy': [1, 2, 3, 4].map(n => `goat-${n}`), 'Tidewater': ['tide-1', 'tide-2', 'tide-3', 'tide-4'], 'Behind the Curtain': ['theatre'], 'Loose Thread': ['knot-1', 'knot-2', 'knot-3', 'knot-4'], 'Tangle': ['tangle-1', 'tangle-2', 'tangle-3', 'tangle-4'] };
 // Which picture a port gets: neighbours in one system never share one, and it is the same on every visit.
 export const WORLDS = ['garden', 'gas', 'rock', 'ocean', 'lava', 'ice', 'desert'];
 // How each world looks: the same one every time it is seen. Worlds with a port on the ground have a town all over them.
@@ -67,28 +69,26 @@ const SET = Object.fromEntries(Object.entries({
   'town-works': ["Tumbledown"],
   'town-yellow': ["Blindfold Yard"],
   'town-reef': ["Inkpot Lane"],
-  'land-rock': ["Inkwell"],
   'station-legs': ["Slipper Row"],
-  'land-ocean': ["Sensible Shoes"],
-  'land-garden': ["Long Table"],
-  'land-desert': ["Ticket Hall"],
-  'land-ice': ["Patch and Darn"],
   'grey': ["No Rush"],
   'telescope': ["Borrowed Sugar","Drawn Blinds"],
   'dome': ["After You"],
-  'raft': ["Lost Umbrella"],
-  'castle': ["Sandwich Bench"],
-  'island': ["Napkin"]
+  'island': ["Napkin"],
+  'wand': ["Mothball"],
+  'terrace': ["Long Lunch"],
+  'castle': ["Sandwich Bench","No After You"]
 }).flatMap(([k, l]) => l.map(n => [n, k])));
 // A few towns have more than one picture, and show the next one each time you come back.
-export const TURNS = { 'Cave Canem': [1, 2, 3].map(n => `town-dog-${n}`), 'High Noon': [1, 2, 3, 4, 5].map(n => `town-noon-${n}`), 'Number One': [1, 2, 3, 4].map(n => `town-one-${n}`), 'Scorch Marks': [1, 2, 3, 4].map(n => `town-scorch-${n}`), 'Powder Flats': [1, 2, 3, 4, 5, 6].map(n => `town-grove-${n}`), 'Toast Rack': [1, 2, 3, 4, 5, 6].map(n => `town-toast-${n}`), 'Guided Tour': [1, 2, 3, 4, 5].map(n => `town-stall-${n}`), 'Boot Scraper': [1, 2, 3, 4, 5, 6, 7, 8].map(n => `town-mud-${n}`), 'Walnut Shore': [1, 2, 3, 4, 5, 6, 7, 8].map(n => `town-orchard-${n}`), Greasepaint: [1, 2, 3, 4, 5].map(n => `town-pigment-${n}`), Pennyweight: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `town-seafarm-${n}`), 'Safe Harbour': [1, 2, 3, 4].map(n => `town-boatyard-${n}`), Curtsey: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `town-cottage-${n}`), 'Building Blocks': [1, 2, 3, 4, 5, 6, 7].map(n => `town-brick-${n}`), Drizzle: [1, 2, 3, 4, 5, 6, 7].map(n => `town-coats-${n}`), 'Mitten Harbour': ['town-gloves'], 'Fish Friday': [1, 2, 3, 4, 5, 6, 7].map(n => `town-barn-${n}`), 'Found You': [1, 2, 3, 4, 5].map(n => `town-library-${n}`), Proof: [1, 2, 3, 4, 5].map(n => `town-hall-${n}`), 'Saltmarsh Field': ['town-geese', 'town-geese-2', 'town-geese-3'], 'Hay Bales': ['town-bales', 'town-bales-2', 'town-bales-3', 'town-bales-4'], 'Steady On': ['town-cafe', 'town-cafe-2'] };
+export const TURNS = { 'Patch and Darn': Array.from({ length: 14 }, (_, n) => `town-patch-${n + 1}`), 'Sensible Shoes': [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `town-shingle-${n}`), 'Inkwell': [1, 2, 3].map(n => `town-press-${n}`), 'Ticket Hall': [1, 2, 3, 4].map(n => `town-sheds-${n}`), 'Long Table': [1, 2, 3, 4].map(n => `town-table-${n}`), 'Cave Canem': [1, 2, 3].map(n => `town-dog-${n}`), 'High Noon': [1, 2, 3, 4, 5].map(n => `town-noon-${n}`), 'Number One': [1, 2, 3, 4].map(n => `town-one-${n}`), 'Scorch Marks': [1, 2, 3, 4].map(n => `town-scorch-${n}`), 'Powder Flats': [1, 2, 3, 4, 5, 6].map(n => `town-grove-${n}`), 'Toast Rack': [1, 2, 3, 4, 5, 6].map(n => `town-toast-${n}`), 'Guided Tour': [1, 2, 3, 4, 5].map(n => `town-stall-${n}`), 'Boot Scraper': [1, 2, 3, 4, 5, 6, 7, 8].map(n => `town-mud-${n}`), 'Walnut Shore': [1, 2, 3, 4, 5, 6, 7, 8].map(n => `town-orchard-${n}`), Greasepaint: [1, 2, 3, 4, 5].map(n => `town-pigment-${n}`), Pennyweight: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `town-seafarm-${n}`), 'Safe Harbour': [1, 2, 3, 4].map(n => `town-boatyard-${n}`), Curtsey: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `town-cottage-${n}`), 'Building Blocks': [1, 2, 3, 4, 5, 6, 7].map(n => `town-brick-${n}`), Drizzle: [1, 2, 3, 4, 5, 6, 7].map(n => `town-coats-${n}`), 'Mitten Harbour': ['town-gloves'], 'Fish Friday': [1, 2, 3, 4, 5, 6, 7].map(n => `town-barn-${n}`), 'Found You': [1, 2, 3, 4, 5].map(n => `town-library-${n}`), Proof: [1, 2, 3, 4, 5].map(n => `town-hall-${n}`), 'Saltmarsh Field': ['town-geese', 'town-geese-2', 'town-geese-3'], 'Hay Bales': ['town-bales', 'town-bales-2', 'town-bales-3', 'town-bales-4'], 'Steady On': ['town-cafe', 'town-cafe-2'] };
 export function portPic(system, at, st, body, visit = 0) {
   const turn = st.ground && TURNS[st.name]; if (turn) return { name: turn[visit % turn.length], flip: false };
   const n = hashText('port' + system) + at, flip = hashText('way' + st.name) % 2 === 1, type = body?.type || 'rock';
   const own = SET[st.name]; if (own && st.ground) return own.startsWith('land-') ? { name: own, station: 'reef', flip } : { name: own, flip };
   if (st.ground) return type === 'gas' || type === 'lava' || n % 4 === 1 ? { name: 'station-legs', flip } : n % 4 !== 3 ? { name: PORTS[type][(n >>> 2) % PORTS[type].length], flip } : { name: `land-${type}`, station: 'reef', flip };
-  const all = [...STATIONS, 'pier', ...(type === 'ocean' ? ['planet'] : [])], s = own || all[n % all.length]; return s === 'pier' || s === 'planet' ? { name: `station-${s}`, flip } : { name: `space-${type}`, station: s, world: worldOf(body) || 'rock', flip };
+  const all = [...STATIONS, 'pier', ...(type === 'ocean' ? ['planet'] : [])], mine = OWN_STATIONS[st.name], s = mine ? mine[visit % mine.length] : own || all[n % all.length]; return s === 'pier' || s === 'planet' ? { name: `station-${s}`, flip } : { name: `space-${type}`, station: s, world: worldOf(body) || 'rock', flip };
 }
+// What a place looks like today, in a word, if it is one of those that change. Nothing if it always looks the same.
+export const lookNow = (st, visit = 0) => { const l = st.ground ? TURNS[st.name] : OWN_STATIONS[st.name]; return l?.length > 1 ? l[visit % l.length] : ''; };
 export const TOWNSFOLK = 36;
 export function lookOf(who) {
   if (PEOPLE.includes(who)) return { kind: 'human', i: PEOPLE.indexOf(who), files: [who] };
