@@ -25,7 +25,7 @@ let still = saved.still ?? matchMedia('(prefers-reduced-motion: reduce)').matche
 const savePrefs = () => store.write('prefs', { scan: scanPrefs, voice, still, sound: loud }), save = () => store.write('run', g);
 const setTimer = (f, ms) => setTimeout(f, ms), clearTimer = t => clearTimeout(t);
 const speech = GameSpeech.createSpeech(voice, { synth: window.speechSynthesis, Utterance: window.SpeechSynthesisUtterance, setTimer, clearTimer, announce: t => { $('announcer').textContent = t; } });
-let last = 0, drew = 0, items = [], looked = null, trip = null, touch = false, scene = null;
+let last = 0, drew = 0, items = [], looked = null, trip = null, touch = false, scene = null, aloft = false; // aloft: under way. The save already says you have arrived, so it cannot tell
 const scan = ScanCore.createScanner({ prefs: scanPrefs, now: () => performance.now(), setTimer, clearTimer, speak: (t, d) => speech.speak(t, d), say: t => speech.speak(t), render: highlight, isHidden: () => document.hidden });
 const hub = HubBridge.createBridge(window, scanPrefs, voice, { onSettings() { scan.prefsChanged({ fromHub: true }); help(); }, onDisplay: display });
 touch = !hub.embedded && matchMedia('(pointer: coarse)').matches;
@@ -80,7 +80,7 @@ function show(title, text, list, { pic, keep = null } = {}) {
   items = list.filter(Boolean).map(it => ({ ...it, activate() { sound.play('tap'); it.activate(); }, speak: it.note ? `${it.label}. ${it.note}` : it.label })); fill(); sound.engine(0); scan.open(items, { keepId: keep, say: `${title}. ${text}` });
 }
 function gauges() {
-  const on = !!g && game.dataset.playing === '1'; $('gauges').hidden = !on; $('place').textContent = on && $('title').textContent !== R.here(g).name ? `${R.docked(g) ? 'Docked, ' : ''}${R.here(g).name}` : ''; if (!on) return;
+  const on = !!g && game.dataset.playing === '1'; $('gauges').hidden = !on; $('place').textContent = on ? [aloft ? 'In flight' : R.docked(g) && 'Docked', $('title').textContent !== R.here(g).name && R.here(g).name].filter(Boolean).join(', ') : ''; if (!on) return;
   const F = g.event?.fight, foe = F && A.target(g); $('gauges').replaceChildren(...(foe ? [['Your hull', `${g.hull} of ${R.maxHull(g)}`], A.coatMax(g) > 0 && ['Coat', `${F.coat}`], ['Guns', F.heat >= A.HOT ? 'too hot' : `heat ${F.heat} of ${A.HOT}`], ['Enemy', `${Math.ceil(foe.hull)} of ${Math.ceil(foe.max)}${foe.coat > .5 ? `, coat ${Math.ceil(foe.coat)}` : ''}`]].filter(Boolean) : [['Day', num(g.day + 1)], ['Marks', num(g.money)], ['Fuel', `${Math.floor(g.fuel)} of ${R.SHIPS[g.ship].tank}`], ['Cargo', `${R.load(g)} of ${R.SHIPS[g.ship].hold}`]]).map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; d.append(a, b); return d; }));
 }
 const back = (activate, label = 'Back') => ({ id: 'back', label, activate });
@@ -122,7 +122,7 @@ function heading(t, words = 'Go to') {
 
 // ---- Where you are ----
 function home(news = '') {
-  game.dataset.playing = '1'; if (g.story.tail) return after(0); if (g.event) return g.event.fight ? battle() : trouble(); const told = A.arrive(g); if (told.some(x => /paid you/.test(x))) sound.play('job', .4); news = [news, ...told].filter(Boolean).join(' '); if (g.goal && there(g.goal)) g.goal = null; save(); const s = R.here(g), d = detail(s.id), st = R.station(g), body = R.bodyAt(g), look = st && lookNow(st, g.trips || 0), odd = look ? noticed(g, `${g.sys}/${g.at}`, st.name, look, st.ground) : '', say = t => [news, t].filter(Boolean).join(' '), next = g.course[0], tale = S.here(g), lack = tale && S.missing(g, tale), chore = L.here(g), todo = R.docked(g) ? L.waiting(g, g.sys).length : 0;
+  game.dataset.playing = '1'; aloft = false; if (g.story.tail) return after(0); if (g.event) return g.event.fight ? battle() : trouble(); const told = A.arrive(g); if (told.some(x => /paid you/.test(x))) sound.play('job', .4); news = [news, ...told].filter(Boolean).join(' '); if (g.goal && there(g.goal)) g.goal = null; save(); const s = R.here(g), d = detail(s.id), st = R.station(g), body = R.bodyAt(g), look = st && lookNow(st, g.trips || 0), odd = look ? noticed(g, `${g.sys}/${g.at}`, st.name, look, st.ground) : '', say = t => [news, t].filter(Boolean).join(' '), next = g.course[0], tale = S.here(g), lack = tale && S.missing(g, tale), chore = L.here(g), todo = R.docked(g) ? L.waiting(g, g.sys).length : 0;
   const story = chore && (!tale || lack || !L.missing(g, chore)) ? { id: 'local', label: `Job: ${L.text(chore).title}`, note: L.missing(g, chore) ? 'You need to bring something' : L.stepOf(chore).who === 'you' ? 'This is the place' : `${L.stepOf(chore).who} is here`, activate: () => errand(chore) } : tale && { id: 'story', label: `Story: ${S.title(g, tale)}`, note: lack ? 'You need to bring something' : 'Someone wants to talk to you', activate: () => tell(0) };
   const onward2 = !story && heading(g.goal, 'Carry on to'), onNext = next && !story && !onward2 && { id: 'next', label: `Jump to ${system(next).name}`, note: `${many(g.course.length, 'jump')} to ${system(g.course.at(-1)).name}`, activate: () => star(next, () => home()) }, map = { id: 'map', label: 'Star map', note: 'Choose another star', activate: () => chart() }, log = { id: 'log', label: 'Logbook', note: 'Journey, settings, title', activate: () => logbook() };
   if (look) save(); // so that it is not said twice
@@ -160,7 +160,7 @@ function wheel(s, st, body, name, n, arrived) {
   const finish = news => { save(); const end = () => home(`${news} ${arrived}`.trim()); if (!last) return end(); travel(name, news || 'The autopilot is taking you in.', 'voyage', { parts: [last], end: st.ground ? 'land' : 'dock' }, last[2], end, `You are down safely. Welcome to ${name}.`, 'Step outside'); }, auto = { id: 'auto', label: 'Autopilot', note: 'Let it do the rest', activate: () => finish('') };
   const step = (news, keep) => { if (!W.flying(f)) return st ? dock(news) : finish(news); show(`To ${name}`, `${news} Step ${f.row + 1} of ${W.STEPS}. ${W.beyond(f)}`.trim(), [...W.ways(f).map(w => ({ id: w.id, look: w.id, label: w.label, note: W.WHAT[w.what], activate() { const r = W.go(g, f, w.id, n); save(); sound.play({ rock: 'hit', crate: 'coins', wind: 'dart' }[r.what] || 'miss'); step(r.text); } })), auto], { ...pic('steer'), keep }); };
   const dock = (news, keep) => show(`Docking at ${name}`, `${news} ${W.offWords(f).replaceAll('door', kindOf(st)).replace('lights is', 'lights are')}`.trim(), [W.lined(f) && { id: 'in', look: 'in', label: 'Go in', note: 'Nicely lined up', activate: () => finish(W.enter(g, f)) }, ...W.nudges(f).map(w => ({ ...w, look: w.id, note: 'One nudge', activate() { W.nudge(f, w.id); dock('', w.id); } })), !W.lined(f) && { id: 'in', look: 'in', label: 'Go in anyway', note: 'You will scrape the side', activate: () => finish(W.enter(g, f)) }, auto], { ...pic('align'), keep: W.lined(f) ? 'in' : keep });
-  step('You have the wheel. Take as long as you like.');
+  aloft = true; step('You have the wheel. Take as long as you like.');
 }
 function places(page = 0) {
   const s = R.here(g), d = detail(s.id), list = [...d.stations.map((st, i) => ({ id: 's' + i, look: 's' + i, to: i, label: st.name, note: `${st.ground ? 'On the ground, ' : ''}${R.TRADES[st.trade].name}, ` })), ...(d.belt ? [{ id: 'belt', look: 'belt', to: 'belt', label: d.belt.name, note: 'Rocks to mine, ' }] : []), ...d.bodies.map((b, i) => ({ id: 'b' + i, look: 'b' + i, to: 'b' + i, label: b.name, note: `${WORLD[b.type]}, ` }))].filter(o => o.to !== g.at).map(o => ({ ...o, note: o.note + many(R.days(g, o.to), 'day'), activate: () => fly(o.to) }));
@@ -169,12 +169,12 @@ function places(page = 0) {
 
 // ---- Travel. The journey is already saved when the picture starts, so nothing here can be missed. ----
 function travel(titleText, text, pic, args, seconds, arrive, doneText, doneLabel) {
-  save(); if (still) return arrive();
+  save(); if (still) return arrive(); aloft = true;
   const t = { end: args.end, p: 0, rate: 1 / seconds, fast: 1, done: false }, list = () => [t.done && args.on && !g.event && args.on(), { id: 'go', label: t.done ? doneLabel : 'Arrive now', activate: arrive }, !t.done && args.wheel && { id: 'wheel', label: 'Take the wheel', note: 'Steer it yourself. No hurry', activate: args.wheel }, !t.done && { id: 'fast', label: t.fast > 1 ? 'Slow down' : 'Speed up', activate() { t.fast = t.fast > 1 ? 1 : 3; again('fast'); } }].filter(Boolean);
   const again = id => { items = list().map(x => ({ ...x, speak: x.note ? `${x.label}. ${x.note}` : x.label })); fill(); scan.update(items, { focusId: id }); };
   show(titleText, text, list(), { pic: [pic, { ...args, ship: g.ship, progress: () => t.p }] }); trip = t;
   sound.play(pic === 'jump' ? 'jump' : 'launch');
-  t.finish = () => { t.done = true; sound.engine(0); sound.play(t.end || 'arrive'); $('text').textContent = doneText; speech.speak(doneText); again(scan.state.items[scan.state.index]?.id ?? null); };
+  t.finish = () => { t.done = true; sound.engine(0); sound.play(t.end || 'arrive'); aloft = false; gauges(); $('text').textContent = doneText; speech.speak(doneText); again(scan.state.items[scan.state.index]?.id ?? null); };
 }
 function fly(to) {
   const s = R.here(g), from = { st: R.station(g), body: R.bodyAt(g) }, low = g.landed || from.st?.ground, n = R.fly(g, to), st = R.station(g), body = R.bodyAt(g), name = st ? st.name : body ? body.name : detail(g.sys).belt.name, arrived = `You arrived after ${many(n, 'day')}.`;
@@ -317,6 +317,7 @@ function crewing(news = '') { const l = A.hiring(g); show('Crew', news || `${Obj
 let onward = null; const pc = p => `${Math.round(p * 100)}%`;
 function calm(news) { save(); if (onward && g.hull > 0) { const go = onward; onward = null; $('text').textContent = news; show('All clear', news, [{ id: 'go', label: 'Fly on', activate: go }]); } else home(news); }
 function trouble(news = '') {
+  aloft = true;
   sound.play('alert');
   const e = g.event, f = e.foes[0], p = A.power(g.sys), fight = (label, note) => ({ id: 'fight', label, note, activate() { A.begin(g); save(); battle(); } }), slip = cost => ({ id: 'run', label: 'Run for it', note: `${pc(A.slip(g))} to get away`, activate() { if (cost) { g.fines[p] = (g.fines[p] || 0) + 300; } if (A.roll(g) < A.slip(g)) { g.event = null; calm(`You were gone before they could turn round.${cost ? ' There will be a fine.' : ''}`); } else { A.begin(g); save(); battle('They stayed with you.'); } } }), leave = label => ({ id: 'leave', label, activate() { g.event = null; calm('You flew on.'); } }), pic = { pic: ['battle', { me: g.ship, foes: e.foes, range: 1, body: R.bodyAt(g), sys: R.here(g) }] };
   if (e.type === 'pirate') return show(f.name, `${news}Pirates! The ${f.name} wants ${num(Math.min(g.money, e.toll))} marks to let you pass.${e.foes.length > 1 ? ' It has brought a friend.' : ''} Its hull is ${Math.ceil(f.max)}; yours is ${g.hull}.`, [{ id: 'pay', label: 'Pay them', note: `${num(Math.min(g.money, e.toll))} marks`, activate() { const n = A.payToll(g); calm(`You paid ${num(n)} marks. They waved.`); } }, slip(), fight('Fight', `Its shots land ${pc(A.odds({ ...g, event: { ...e, fight: { range: 1, edge: 0, heat: 0 } } }).theirs)}`), Object.keys(g.hold).length > 0 && { id: 'dump', label: 'Throw them your cargo', note: 'You lose what is in the hold', activate() { A.dump(g, true); g.event = null; calm('They stopped to pick it up, and you did not stop at all.'); } }], pic);
@@ -326,6 +327,7 @@ function trouble(news = '') {
   show(f.name, `${news}${f.name}, a trader, flashes its lamps to say hello.`, [{ id: 'hi', label: 'Say hello', activate() { const [n] = nearest(R.here(g), 6, s => R.settled(s) && R.allowed(g, s.id)).filter(o => detail(o.s.id).stations.length > 1); g.event = null; const w = n && detail(n.s.id).stations[0]; calm(w ? `They say ${w.name}, at ${n.s.name}, is paying well for ${R.TRADES[w.trade].wants.map(k => GOOD(k).toLowerCase()).join(', ')}.` : 'They wish you clear skies.'); } }, leave('Fly on'), fight('Attack them', 'A crime, and unkind')], pic);
 }
 function battle(news = '', last = null, keep = null) {
+  aloft = last?.over !== 'lost';
   const e = last?.over ? null : g.event, foes = e ? e.foes : last.foes, F = e ? e.fight : last.fight, pic = { pic: ['battle', { me: g.ship, foes, log: last?.log || [], range: F.range, body: R.bodyAt(g), sys: R.here(g), over: last?.over }], keep };
   if (!e) return show({ won: 'You won', ran: 'You got away', lost: 'Towed home', spared: 'She let you go' }[last.over], last.text, [{ id: 'on', label: 'Go on', activate: () => last.over === 'lost' ? (onward = null, home()) : calm(last.over === 'won' ? 'The way is clear.' : 'Nothing is following you.') }], pic);
   const o = A.odds(g), f = A.target(g), shot = `It then hits you ${pc(o.theirs)}`, give = (id, label, note) => ({ id, label, note, activate() { foes.forEach(x => { x.last = x === f; }); const r = A.order(g, id); save(); battle('', r, id); sound.round(r.log, A.gunOf(g) || 'spark', f.hull <= 0); if (r.over === 'won' || r.over === 'lost') sound.play(r.over, r.log.length * .95 + .5); } });
