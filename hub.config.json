@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "far-lantern",
+  "title": "Far Lantern",
+  "description": "Inherit your aunt's small round ship. Trade, take odd jobs and explore a whole galaxy of stars, with dry humour and no time limits.",
+  "version": "1.0.0",
+  "launchPath": "./",
+  "image": "cover.webp",
+  "standalone": true,
+  "profileSaves": 1,
+  "hubs": {
+    "switch": true,
+    "benny": false
+  }
+}
