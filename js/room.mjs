@@ -1,5 +1,6 @@
 // The painted rooms: a clay picture filling the stage, with light, dust and small moving things drawn on top.
 // Every place below is in the picture's own terms, 768 across, so it stays put however the picture is trimmed.
+import { lookOf } from './clay.mjs'; import { hashText } from './galaxy.mjs';
 const WIDE = 768, FIRE = '#ff9a3c', LAMP = '#ffc873', COLD = '#cfe6ff';
 // fy: which part to keep when a wide screen trims the top and bottom, 0 the top and 1 the bottom.
 export const ROOMS = {
@@ -13,6 +14,15 @@ export const ROOMS = {
   gear: { fy: .74, lights: [[414, 66, 240, '#eaf6d8']], dust: ['#fff3cf', 8] },
   cabin: { fy: .2, high: 502, lights: [[232, 60, 170, COLD]], dust: ['#dff0ff', 12] },
   standing: { fy: .4, lights: [[384, 30, 260, '#dfe9cf']], dust: ['#f4f0d0', 16], arms: true },
+  'notice-board': { fy: .46, lights: [[380, 150, 260, LAMP]], dust: ['#dfeaf0', 10], board: true },
+  // Rooms for talking in. eye: where to look, and how much closer. seat: where a frog sits on the table, and where a TV-head rests both hands.
+  crew: { fy: .5, eye: [410, 262, 1.3], seat: { frog: [410, 356, 182], telly: [407, 337, 168] }, lights: [[395, 57, 110, LAMP]], dust: ['#fff3cf', 10], small: [[243, 300, 44], [612, 424, 74], [186, 398, 70]],
+    // The clutter on the table, which belongs in front of anybody sitting behind it; and the square a 3D guest is drawn in.
+    front: [[336, 287, 356, 284, 361, 300, 360, 328, 334, 328, 333, 300], [375, 291, 393, 291, 393, 328, 402, 330, 395, 344, 330, 344, 332, 330, 375, 328], [463, 304, 481, 304, 480, 326, 488, 330, 460, 331]], guest: [227.2, 62.1, 355.7] },
+  'side-door': { fy: .5, eye: [352, 250, 1.3], seat: { frog: [340, 335, 158], telly: [338, 331, 146] }, lights: [[314, 27, 120, LAMP], [553, 35, 120, LAMP]], dust: ['#ffd999', 12] },
+  story: { fy: .35, eye: [405, 222, 1.25], seat: { frog: [432, 294, 172], telly: [432, 292, 158], human: [432, 284, 184] },
+    // People have no legs, so they stand behind the table: its top and the plates on it.
+    behind: [180, 313, 180, 287, 200, 277, 253, 277, 316, 268, 328, 259, 348, 256, 370, 263, 384, 252, 414, 257, 432, 246, 468, 243, 477, 259, 494, 270, 560, 271, 584, 286, 584, 313], lights: [[145, 125, 150, FIRE], [362, 185, 150, '#7fd0d8']], dust: ['#bfe6ea', 12] },
 };
 // Each power's badge, 24 across, and where its banner hangs. The one you are on also lights up over the door.
 const ARMS = { league: ['M12 6v15M8 10h8M12 6a2 2 0 1 0-.01 0M4.500 14c1 5 4.500 7 7.500 7s6.500-2 7.500-7', 66, 215, 1.9], orchard: ['M12 8c-3-3-8-1-8 4 0 5 4 9 6 9 1 0 1-.6 2-.6s1 .6 2 .6c2 0 6-4 6-9 0-5-5-7-8-4zM12 8c0-2 .5-4 2.500-5', 202, 280, 1.25], keepers: ['M12 3v2M8 8h8l1.500 9h-11zM7 20h10M12 10.500c1.800 1.800 1.600 4 0 4s-1.800-2.200 0-4z', 559, 280, 1.25], free: ['M12 3v13M12 5l7 10h-7M10 8l-5 7h5M3 18c2 3 4 3 6 0 2 3 4 3 6 0 2 3 4 3 6 0', 700, 215, 1.9] };
@@ -48,27 +58,58 @@ function clay(c) {
 }
 export const HAS_MODEL = Object.keys(ITEMS), drawModel = (c, id) => ITEMS[id](clay(c));
 
-export function createRoom(stage) {
-  const img = document.createElement('img'), air = document.createElement('canvas'), c = air.getContext('2d'); img.id = 'room'; air.id = 'air'; img.alt = ''; img.draggable = false; img.hidden = air.hidden = true; air.setAttribute('aria-hidden', 'true'); stage.append(img, air);
-  let name = null, spec = null, item = null, on = null, turn = 0; const ahead = new Set(), url = n => `assets/rooms/${n}.webp`;
-  const off = () => { name = null; img.hidden = air.hidden = true; stage.classList.remove('room'); };
+// Pictures are kept once fetched, and drawn as soon as they are ready.
+const held = new Map(), model = n => { let m = held.get(n); if (!m) { m = new Image(); m.src = `assets/clay/${n}.webp`; held.set(n, m); } return m.complete && m.naturalWidth ? m : null; };
+
+// guest(who) is called when somebody with no clay model should sit at the table, and with null when nobody should.
+export function createRoom(stage, guest = () => {}) {
+  const img = document.createElement('img'), air = document.createElement('canvas'), c = air.getContext('2d'), front = document.getElementById('view'); img.id = 'room'; air.id = 'air'; img.alt = ''; img.draggable = false; img.hidden = air.hidden = true; air.setAttribute('aria-hidden', 'true'); stage.append(img, air);
+  let name = null, spec = null, args = {}, on = null, who = null, clay_ = null, pose = 0, turn = 0, laid = ''; const ahead = new Set(), url = n => `assets/rooms/${n}.webp`;
+  const seat = w => { if (w === who) return; who = w; clay_ = w ? lookOf(w) : null; clay_?.files.forEach(model); const g = w && !clay_ && spec.guest ? w : null; stage.classList.toggle('guest', !!g); if (!g) front.style.cssText = ''; laid = ''; guest(g); };
+  const off = () => { if (name && spec) seat(null); name = null; img.hidden = air.hidden = true; stage.classList.remove('room'); };
+  // What part of the picture shows: how big one of its steps is, and its top left corner.
+  function view(w, h) {
+    const high = spec.high || 512, cover = Math.max(w / WIDE, h / high), k = spec.eye ? Math.max(cover, Math.min(cover * spec.eye[2], h / 205)) : cover, W = w / k, H = h / k; if (!spec.eye) return [k, (WIDE - W) / 2, (high - H) * spec.fy];
+    const s = Object.values(spec.seat), top = Math.min(...s.map(([, y, tall]) => y - tall)) - (spec.seat.human ? 26 : 6); return [k, Math.max(0, Math.min(WIDE - W, spec.eye[0] - W / 2)), Math.max(0, Math.min(high - H, spec.eye[1] - H / 2, top))];
+  }
+  function stand(m, x, y, tall, t, i = 0) { // a model on its own small shadow, breathing a little
+    const w = tall * m.naturalWidth / m.naturalHeight, g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#160a04b0'); g.addColorStop(1, '#160a0400'); c.save(); c.translate(x, y - tall * .01); c.scale(w * .56, tall * .06); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore();
+    c.save(); c.translate(x, y); c.rotate(.008 * Math.sin(t * .8 + i)); c.scale(1, 1 + .006 * Math.sin(t * 1.5 + i)); c.drawImage(m, -w / 2, -tall, w, tall); c.restore(); return w;
+  }
+  const cover = p => { c.save(); c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.clip(); c.drawImage(img, 0, 0, WIDE, spec.high || 512); c.restore(); }; // part of the room again, in front of whoever is there
+  function notice(n, i, many) { // a slip of paper on the cork; the one you are on lifts off a little
+    const row = many > 3 ? [195, 304] : [250], inRow = many > 3 && i > 2 ? many - 3 : Math.min(3, many), x = 380 + (i % 3 - (inRow - 1) / 2) * 93, y = row[i / 3 | 0], lit = n.id === on, s = lit ? 1.16 : 1; c.save(); c.translate(x, y); c.rotate([-.05, .03, -.02, .04, -.03, .05][i] * (lit ? .3 : 1)); c.scale(s, s);
+    c.shadowColor = '#1a0c05b0'; c.shadowBlur = lit ? 26 : 9; c.shadowOffsetY = lit ? 12 : 4; c.fillStyle = lit ? '#fff6dc' : '#dfcba4'; c.beginPath(); c.moveTo(-39, -49); c.lineTo(38, -50); c.lineTo(40, 48); c.lineTo(-37, 50); c.closePath(); c.fill(); c.shadowColor = 'transparent'; if (lit) { c.strokeStyle = '#ffcf3f'; c.lineWidth = 3.5; c.stroke(); }
+    const look = lookOf(n.who), m = look && model(look.files[0]); c.save(); c.beginPath(); c.roundRect(-29, -38, 58, 58, 5); c.fillStyle = '#8a6a4a55'; c.fill(); c.clip(); if (m) { const w = m.naturalWidth, q = Math.min(m.naturalHeight, w * (w < 400 ? 1.25 : 1)), f = Math.min(56 / w, 56 / q); c.drawImage(m, 0, 0, w, q, -w * f / 2, 20 - q * f, w * f, q * f); } else if (!look) { c.fillStyle = '#5b3a28'; c.beginPath(); c.arc(0, -13, 12.5, 0, 7); c.fill(); c.beginPath(); c.ellipse(0, 24, 23, 21, 0, 0, 7); c.fill(); } c.restore();
+    c.strokeStyle = '#6a4a36'; c.lineWidth = 2.4; c.lineCap = 'round'; for (const [a, b] of [[28, 50], [35, 38], [42, 44]]) { c.beginPath(); c.moveTo(-26, a); c.lineTo(-26 + b, a); c.stroke(); }
+    c.fillStyle = n.special ? '#ffc93c' : '#b8402c'; c.strokeStyle = '#3a130c99'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, -46, n.special ? 7 : 5, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff9'; c.beginPath(); c.arc(-1.7, -48, 1.6, 0, 7); c.fill(); c.restore();
+  }
   return {
     get on() { return !!name; },
     fetch(list) { for (const n of list) if (!ahead.has(n)) { ahead.add(n); new Image().src = url(n); } },
     // Resolves false if the picture could not be had, so the caller can show something else.
-    show(n, args = {}) {
-      item = args.item || null; on = null; if (n === name) return Promise.resolve(true); const mine = ++turn; name = n; spec = ROOMS[n]; const p = new Image(); p.src = url(n);
-      return p.decode().then(() => { if (mine !== turn) return true; img.src = p.src; img.style.objectPosition = `50% ${spec.fy * 100}%`; img.hidden = air.hidden = false; stage.classList.add('room'); return true; }, () => { if (mine !== turn) return true; off(); return false; });
+    show(n, more = {}) {
+      on = null; if (n === name) { args = more; if (more.who && more.who === who) pose++; else { pose = 0; seat(more.who || null); } return Promise.resolve(true); }
+      if (name) seat(null); const mine = ++turn; name = n; spec = ROOMS[n]; args = more; pose = 0; laid = ''; more.notes?.forEach(x => lookOf(x.who)?.files.slice(0, 1).forEach(model)); const p = new Image(); p.src = url(n);
+      return p.decode().then(() => { if (mine !== turn) return true; img.src = p.src; laid = ''; img.hidden = air.hidden = false; stage.classList.add('room'); if (!who) seat(args.who || null); return true; }, () => { if (mine !== turn) return true; off(); return false; });
     },
-    hide() { turn++; off(); }, look(id) { on = id; },
+    hide() { turn++; off(); },
+    look(id) { on = id; const w = args.faces?.[id]; if (w && name && !img.hidden) seat(w); else if (w) args.who = w; },
     draw(t, still) {
-      const w = air.clientWidth, h = air.clientHeight; if (!w || !h) return; if (still) t = 6; const ratio = Math.min(devicePixelRatio || 1, 1.6), W = Math.round(w * ratio), H = Math.round(h * ratio); if (air.width !== W || air.height !== H) { air.width = W; air.height = H; }
-      const high = spec.high || 512, k = Math.max(w / WIDE, h / high); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(k * ratio, 0, 0, k * ratio, (w - WIDE * k) / 2 * ratio, (h - high * k) * spec.fy * ratio);
-      if (item && ITEMS[item] || ITEMS[on]) { const s = 1.05; c.save(); c.translate(315 - 50 * s, 408 - 100 * s); c.scale(s, s); c.fillStyle = '#1a0c0666'; c.beginPath(); c.ellipse(54, 99, 52, 8, 0, 0, 7); c.fill(); drawModel(c, ITEMS[on] ? on : item); c.restore(); }
+      const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || img.hidden) return; if (still) t = 6; const ratio = Math.min(devicePixelRatio || 1, 1.6), W = Math.round(w * ratio), H = Math.round(h * ratio); if (air.width !== W || air.height !== H) { air.width = W; air.height = H; }
+      const [k, x0, y0] = view(w, h), high = spec.high || 512, now = [k, x0, y0].join(); if (now !== laid) { laid = now; const box = (el, x, y, a, b) => { el.style.cssText = `left:${(x - x0) * k}px;top:${(y - y0) * k}px;width:${a * k}px;height:${b * k}px`; }; box(img, 0, 0, WIDE, high); if (stage.classList.contains('guest')) box(front, spec.guest[0], spec.guest[1], spec.guest[2], spec.guest[2]); }
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(k * ratio, 0, 0, k * ratio, -x0 * k * ratio, -y0 * k * ratio);
+      if (spec.small && args.seed) { const r = hashText('table' + args.seed); spec.small.forEach(([x, y, tall], i) => { const m = i !== r % 4 && model(`small${(r + i * 2) % 5}`); if (m) stand(m, x, y, tall, t, i + 2); }); }
+      if (spec.front && stage.classList.contains('guest')) spec.front.forEach(cover);
+      let shine = null; if (clay_ && spec.seat?.[clay_.kind]) { const m = model(clay_.files[pose % clay_.files.length]), [x, y, tall] = spec.seat[clay_.kind]; if (m) { const wide = stand(m, x, y, clay_.kind === 'human' ? tall * m.naturalHeight / 600 : tall, t); // a tall hat adds to a person's height
+        if (clay_.kind === 'human' && spec.behind) cover(spec.behind); if (clay_.kind === 'telly') shine = [x - wide * .06, y - tall * .52, tall * .55]; } }
+      if (spec.board) { const see = h / k, f = Math.min(1, (see - 8) / 236), mid = y0 + see / 2; c.save(); if (f < 1) { c.translate(380, mid); c.scale(f, f); c.translate(-380, -247); } (args.notes || []).slice(0, 6).map((n, i, l) => [n, i, l.length]).sort((a, b) => (a[0].id === on) - (b[0].id === on)).forEach(a => notice(...a)); c.restore(); }
+      const item = args.item; if (name === 'gear' && (ITEMS[item] || ITEMS[on])) { const s = 1.05; c.save(); c.translate(315 - 50 * s, 408 - 100 * s); c.scale(s, s); c.fillStyle = '#1a0c0666'; c.beginPath(); c.ellipse(54, 99, 52, 8, 0, 0, 7); c.fill(); drawModel(c, ITEMS[on] ? on : item); c.restore(); }
       if (spec.arms) { c.lineCap = c.lineJoin = 'round'; const badge = ([d, x, y, s], lit) => { c.save(); c.translate(x - 12 * s, y - 12 * s); c.scale(s, s); const p = new Path2D(d); c.strokeStyle = '#3a130c'; c.lineWidth = 3.4; c.stroke(p); c.strokeStyle = lit ? '#fff1c4' : '#e8c79a'; c.lineWidth = 1.9; c.stroke(p); c.restore(); }; for (const id in ARMS) badge(ARMS[id], id === on); if (ARMS[on]) { const [x, y, s] = DOOR; c.fillStyle = '#5b2a1eee'; c.strokeStyle = '#d9a35a'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, 56, 0, 7); c.fill(); c.stroke(); badge([ARMS[on][0], x, y, s], true); } }
       c.globalCompositeOperation = 'lighter'; // slow, small changes of light: nothing here flashes
       const glow = (x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, '#0000'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
       spec.lights.forEach(([x, y, r, col, fire], i) => glow(x, y, r, col, fire ? .26 + .07 * Math.sin(t * 2.3 + i * 2) + .04 * Math.sin(t * 3.7 + i) : .2 + .045 * Math.sin(t * .7 + i * 1.7)));
+      if (shine) glow(...shine, '#cfe6ff', .13 + .02 * Math.sin(t * 1.9) + .015 * Math.sin(t * 5.1));
       if (ARMS[on] && spec.arms) glow(ARMS[on][1], ARMS[on][2], 130, LAMP, .4);
       const [col, n, way = 0] = spec.dust; c.fillStyle = col; for (let i = 0; i < n; i++) { const a = Math.sin(i * 127.1) * 43758.5, b = Math.sin(i * 311.7) * 24634.6, u = a - Math.floor(a), v = b - Math.floor(b), fall = way === 2 ? 14 + 10 * u : way ? -9 - 9 * u : 2 + 3 * u, x = (u * 900 + t * (way === 2 ? 5 : 3) + 14 * Math.sin(t * .3 + i)) % 800 - 16, y = ((v * 540 + t * fall) % 540 + 540) % 540 - 14; c.globalAlpha = .28 + .22 * Math.sin(t * .5 + i * 2.4); c.beginPath(); c.arc(x, y, way === 2 ? 1.2 + 1.5 * v : .8 + 1.1 * v, 0, 7); c.fill(); }
       c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';

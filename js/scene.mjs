@@ -14,7 +14,7 @@ export const WORLDS = { rock: ['#3f3a44', '#7d7078', '#b8a79c'], lava: ['#2a1518
 const GASES = [['#a8644a', '#e0b07a', '#f6e3bd'], ['#3f6f86', '#7fb7b8', '#dcefdc'], ['#6d4a78', '#b583a4', '#f0cfc4'], ['#7d7a45', '#c4bd7c', '#f1ecc4']];
 
 export function createScene(canvas, tag) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setClearColor('#07191f');
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, .05, 900), root = new T.Group(); scene.add(root);
   const sun = new T.DirectionalLight('#fff0d8', 2.6); sun.position.set(5, 3, 4); scene.add(sun, new T.HemisphereLight('#5f9aa8', '#2a1a22', 1.1));
@@ -226,7 +226,7 @@ gl_FragColor=vec4(col,1.);
   }
 
   let view = null, now = 0, focus = V(), label = null;
-  const clean = () => { scene.fog = null; renderer.setClearColor('#07191f'); sky.rotation.set(0, 0, 0); sun.castShadow = false; sun.position.set(55, 33, 44); wipe(); };
+  const clean = () => { scene.fog = null; renderer.setClearColor('#07191f', 1); sky.visible = true; if (camera.fov !== 42) { camera.fov = 42; W = 0; } sky.rotation.set(0, 0, 0); sun.castShadow = false; sun.position.set(55, 33, 44); wipe(); };
   const wipe = () => { root.traverse(o => { if (!shared.has(o.geometry)) o.geometry?.dispose(); if (o.material && !shared.has(o.material) && !o.material.isShaderMaterial) o.material.dispose(); }); root.clear(); // planets and skies keep their shaders: building one again takes seconds
     label = null; };
   const put = (...o) => { root.add(...o); return o[0]; };
@@ -276,6 +276,12 @@ gl_FragColor=vec4(col,1.);
       put(mesh(box(2.6, .1, .5), M.dark, -2.7, 2.05, -3.05)); for (let i = 0; i < 11; i++) { const h = .35 + r() * .35; put(mesh(i % 4 === 3 ? tube(.1, .1, h * .8, 12) : box(.13, h, .3), [M.rust, M.teal, M.cream, M.brass][i % 4], -3.8 + i * .22, 2.1 + (i % 4 === 3 ? h * .4 : h / 2), -3.05)); }
       put(mesh(box(26, .2, 9), plated('#6b4a38', 10, 3.4), 0, -1.5, 0), mesh(box(26, 2, .14), M.dark, 0, -.9, -3.1), mesh(tube(.16, .3, 2, 14), M.dark, .1, -.4, 1.75), mesh(tube(.8, .95, .12, 28), M.dark, .1, -1.36, 1.75), mesh(new T.TorusGeometry(1.6, .035, 6, 56).rotateX(Math.PI / 2), M.brass, .1, .62, 1.75), chair()); put(mesh(new T.PlaneGeometry(9, 7), new T.MeshBasicMaterial({ map: glowTex, color: '#ffb861', transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending }), -1.55, 3, PEOPLE[who] || !PACK['s-wall'] ? -3.27 : -3)); const l = put(lamp(-1.55, 3.1, -1, .2)); l.add(mesh(tube(.02, .02, 2, 5), M.brass, 0, 1.15, 0)); put(mesh(tube(1.6, 1.6, .1, 56), paint('#3d6a64'), .1, .62, 1.75), under(.42, 1.02, TABLE + .006, 1.15, .5), under(.26, .62, TABLE + .006, 1.5, .5), under(.26, -.75, TABLE + .006, 1.25, .5), teapot(1.02, 1.15), cup(.62, 1.5), cup(-.75, 1.25)); wall.receiveShadow = false; win.renderOrder = 0;
       return { look(id) { const w = faces[id]; if (!w || w === cur) return; p.traverse(o => { if (!shared.has(o.geometry)) o.geometry?.dispose(); if (o.material && !shared.has(o.material)) o.material.dispose(); }); root.remove(p); cur = w; p = put(person(w)); }, tick(t) { p.position.z = -.35; p.rotation.y = Math.sin(t * .4) * .03; const h = p.getObjectByName('head'); h.rotation.z = Math.sin(t * .55) * .05; h.rotation.y = Math.sin(t * .31) * .12; const shut = t % 4.3 > 4.15; p.traverse(o => { if (o.name === 'eye') o.scale.y = shut ? .15 : 1; }); cam(.25 + Math.sin(t * .1) * .15, 1.95, 4.3 * Math.min(1.5, wide()), .1, 1.5, 0); } };
+    },
+    // Somebody at the table in a painted room: only the person is drawn, cut off where the tabletop would hide them.
+    guest({ who }) {
+      const p = put(person(who)), hide = new T.MeshBasicMaterial({ colorWrite: false }), top = put(mesh(tube(1.07, 1.07, .1, 48), hide, 0, .62, 1.22), mesh(box(6, 4, .1), hide, 0, -1.4, .15)); for (const m of root.children) if (m.material === hide) m.renderOrder = -5; top.visible = true; p.position.z = -.35;
+      sky.visible = false; renderer.setClearColor(0, 0); camera.fov = 26; W = 0;
+      return { tick(t) { p.rotation.y = .12 + Math.sin(t * .4) * .03; const h = p.getObjectByName('head'); if (h) { h.rotation.z = Math.sin(t * .55) * .05; h.rotation.y = Math.sin(t * .31) * .12; } const shut = t % 4.3 > 4.15; p.traverse(o => { if (o.name === 'eye') o.scale.y = shut ? .15 : 1; }); cam(0, 2.1, 8, 0, 1.5, 0); } };
     },
     // The shelf in the galley. close: one thing, held up to the light. The highlight lifts whatever it is on.
     shelf({ things = [], close }) {
