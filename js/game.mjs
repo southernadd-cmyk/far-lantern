@@ -1,14 +1,14 @@
 // Screens and switches. Every screen is a picture, a few words and up to eight choices.
 import { lens } from './icons.mjs';
 import { createRoom } from './room.mjs';
-import { lookOf, portPic } from './clay.mjs';
+import { lookOf, portPic, WORLDS } from './clay.mjs';
 import { about, aboutSystem } from './after.mjs';
 import { createScene } from './scene.mjs';
 import * as R from './rules.mjs';
 import * as A from './adventure.mjs';
 import * as L from './local.mjs';
 import * as K from './keepsakes.mjs';
-import { system, detail, dist, within, scatter, nearest, route, real, starWords, STARWORDS, CORE } from './galaxy.mjs';
+import { hashText, system, detail, dist, within, scatter, nearest, route, real, starWords, STARWORDS, CORE } from './galaxy.mjs';
 import * as S from './story.mjs';
 import * as W from './steer.mjs';
 import * as F from './folk.mjs';
@@ -43,7 +43,25 @@ addEventListener('blur', () => scan.clearKeys()); document.addEventListener('vis
 
 // A painted room covers the 3D view, and shows even where there is no 3D. If its picture will not load, the 3D view it stands in for comes back.
 let guest = null; const room = createRoom($('stage'), (who, berth) => { guest = who || berth; if (who) scene?.show('guest', { who }); if (berth) scene?.show('moored', berth); return !!scene; }), seen = () => { $('stage').hidden = !scene && !room.on; };
-const picture = (name, args) => { looked = null; drew = 0; if (!scene && name === 'yard') { name = 'room'; args = { name: 'shipyard' }; } if (!scene && name === 'tale') { name = 'room'; args = { name: args.at || 'story' }; } if (name === 'room') { room.show(args.name, args).then(ok => { if (!ok && args.or) scene?.show(...args.or); seen(); }); if (args.or) score(...args.or); } else { room.hide(); scene?.show(name, args); score(name, args); } seen(); };
+// The same scenes in clay: which painted sky or port, and what happens in front of it. Null for the few that are still drawn in 3D.
+const kindOfWorld = (body, sys) => body?.type || WORLDS[hashText('sky' + sys?.name) % WORLDS.length], portOf = (sys, st, body) => portPic(sys.name, Math.max(0, detail(sys.id).stations.findIndex(x => x.name === st.name)), st, body);
+const CLAY = {
+  space: ({ sys, body, ship }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'space', kind: body?.type, ship }),
+  surface: ({ body, st, ship }) => st ? null : { name: `land-${body.type}`, ship },
+  battle: ({ me, foes, log, range, body, sys }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'battle', kind: body?.type, me, foes, log, range }),
+  jump: ({ from, to, ship, progress }) => ({ name: `sky-${kindOfWorld(null, from)}`, scene: 'jump', next: kindOfWorld(null, to), ship, come: progress }),
+  flight({ sys, from, to, ship, progress }) { const end = w => ({ kind: w.body?.type, station: w.st ? portOf(sys, w.st, w.body).station : null, belt: !w.body && !w.st }), a = kindOfWorld(from.body, sys), b = kindOfWorld(to.body, sys); return { name: `sky-${a}`, scene: 'flight', from: end(from), to: end(to), next: a === b ? null : b, ship, come: progress }; },
+  steer: ({ f, sys, body, ship }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'steer', kind: body?.type, f, ship }),
+  align: ({ f, sys, body, st, ship }) => ({ name: `sky-${kindOfWorld(body, sys)}`, scene: 'align', ground: !!st?.ground, f, ship }),
+  belt: ({ sys, rocks, ship }) => ({ name: `sky-${kindOfWorld(null, sys)}`, scene: 'belt', rocks, ship }),
+  bay: ({ sys, st, body, ship, progress }) => ({ ...portOf(sys, st, body), ship, come: progress }),
+  descend: ({ sys, st, body, ship, progress, up }) => ({ ...(st ? portOf(sys, st, body) : { name: `land-${body.type}` }), ship, come: up ? () => 1 - progress() : progress }),
+};
+// A voyage is several of them in a row; each shows when its turn comes.
+let voyage = null; function sailOn() { const v = voyage; if (!v) return; const all = v.parts.reduce((a, q) => a + q[2], 0); let at = v.progress() * all, i = 0; while (i < v.parts.length - 1 && at >= v.parts[i][2]) at -= v.parts[i++][2]; if (i === v.i) return; const go = i, before = v.parts.slice(0, i).reduce((a, q) => a + q[2], 0); v.i = i; const [n, a, secs] = v.parts[i]; room.show(...(p => [p.name, p])(CLAY[n]({ ...a, progress: () => Math.max(0, Math.min(1, (v.progress() * all - before) / secs)) }))).then(ok => { if (!ok && voyage === v && v.i === go) { voyage = null; scene?.show('voyage', v); } seen(); }); }
+const picture = (name, args) => { looked = null; drew = 0; voyage = null;
+  if (name === 'voyage') { voyage = { ...args, i: -1 }; const ps = args.parts.map(([n, a]) => CLAY[n]({ ...a, progress: () => 0 })); room.fetch(ps.map(p => p.name)); room.ready(ps.flatMap(p => [p.station && `station-${p.station}`])); sailOn(); score(name, args); return seen(); }
+  const own = CLAY[name]?.(args); if (own) { room.show(own.name, own).then(ok => { if (!ok) scene?.show(name, args); seen(); }); score(name, args); return seen(); } if (!scene && name === 'yard') { name = 'room'; args = { name: 'shipyard' }; } if (!scene && name === 'tale') { name = 'room'; args = { name: args.at || 'story' }; } if (name === 'room') { room.show(args.name, args).then(ok => { if (!ok && args.or) scene?.show(...args.or); seen(); }); if (args.or) score(...args.or); } else { room.hide(); scene?.show(name, args); score(name, args); } seen(); };
 // Which tune belongs to a picture. Maps and lists keep whatever is playing.
 function score(name, a = {}) { if (name === 'title' || name === 'tower') sound.mood('title'); else if (name === 'battle') sound.mood('battle'); else if (['space', 'voyage', 'jump', 'belt', 'steer', 'align'].includes(name)) sound.mood('space'); else if (name === 'surface') a.st ? sound.mood('ground') : sound.mood('wild'); else if (name === 'descend' && !a.st) sound.mood('wild'); else if (['dock', 'bay'].includes(name)) sound.mood('station', A.power(g.sys)); }
 function fill() {
@@ -130,7 +148,7 @@ function rock(i, news = '') {
 // ---- Steering yourself ----
 const kindOf = st => st?.ground ? 'landing lights' : 'door';
 function wheel(s, st, body, name, n, arrived) {
-  const f = W.start(g.seed + g.day * 13 + g.trips, !!st), pic = k => ({ pic: [k, { f: { ...f, off: f.off && [...f.off] }, ship: g.ship, sys: s, body, st }] }), last = st ? (st.ground ? ['descend', { body, st, ship: g.ship }, 11] : ['bay', { ship: g.ship, seed: name.length * 31 + g.at }, 7]) : null;
+  const f = W.start(g.seed + g.day * 13 + g.trips, !!st), pic = k => ({ pic: [k, { f: { ...f, off: f.off && [...f.off] }, ship: g.ship, sys: s, body, st }] }), last = st ? (st.ground ? ['descend', { sys: s, body, st, ship: g.ship }, 11] : ['bay', { sys: s, st, body, ship: g.ship, seed: name.length * 31 + g.at }, 7]) : null;
   const finish = news => { save(); const end = () => home(`${news} ${arrived}`.trim()); if (!last) return end(); travel(name, news || 'The autopilot is taking you in.', 'voyage', { parts: [last], end: st.ground ? 'land' : 'dock' }, last[2], end, `You are down safely. Welcome to ${name}.`, 'Step outside'); }, auto = { id: 'auto', label: 'Autopilot', note: 'Let it do the rest', activate: () => finish('') };
   const step = (news, keep) => { if (!W.flying(f)) return st ? dock(news) : finish(news); show(`To ${name}`, `${news} Step ${f.row + 1} of ${W.STEPS}. ${W.beyond(f)}`.trim(), [...W.ways(f).map(w => ({ id: w.id, look: w.id, label: w.label, note: W.WHAT[w.what], activate() { const r = W.go(g, f, w.id, n); save(); sound.play({ rock: 'hit', crate: 'coins', wind: 'dart' }[r.what] || 'miss'); step(r.text); } })), auto], { ...pic('steer'), keep }); };
   const dock = (news, keep) => show(`Docking at ${name}`, `${news} ${W.offWords(f).replaceAll('door', kindOf(st)).replace('lights is', 'lights are')}`.trim(), [W.lined(f) && { id: 'in', look: 'in', label: 'Go in', note: 'Nicely lined up', activate: () => finish(W.enter(g, f)) }, ...W.nudges(f).map(w => ({ ...w, look: w.id, note: 'One nudge', activate() { W.nudge(f, w.id); dock('', w.id); } })), !W.lined(f) && { id: 'in', look: 'in', label: 'Go in anyway', note: 'You will scrape the side', activate: () => finish(W.enter(g, f)) }, auto], { ...pic('align'), keep: W.lined(f) ? 'in' : keep });
@@ -143,7 +161,7 @@ function places(page = 0) {
 
 // ---- Travel. The journey is already saved when the picture starts, so nothing here can be missed. ----
 function travel(titleText, text, pic, args, seconds, arrive, doneText, doneLabel) {
-  save(); if (still || !scene) return arrive();
+  save(); if (still) return arrive();
   const t = { end: args.end, p: 0, rate: 1 / seconds, fast: 1, done: false }, list = () => [t.done && args.on && !g.event && args.on(), { id: 'go', label: t.done ? doneLabel : 'Arrive now', activate: arrive }, !t.done && args.wheel && { id: 'wheel', label: 'Take the wheel', note: 'Steer it yourself. No hurry', activate: args.wheel }, !t.done && { id: 'fast', label: t.fast > 1 ? 'Slow down' : 'Speed up', activate() { t.fast = t.fast > 1 ? 1 : 3; again('fast'); } }].filter(Boolean);
   const again = id => { items = list().map(x => ({ ...x, speak: x.note ? `${x.label}. ${x.note}` : x.label })); fill(); scan.update(items, { focusId: id }); };
   show(titleText, text, list(), { pic: [pic, { ...args, ship: g.ship, progress: () => t.p }] }); trip = t;
@@ -152,7 +170,7 @@ function travel(titleText, text, pic, args, seconds, arrive, doneText, doneLabel
 }
 function fly(to) {
   const s = R.here(g), from = { st: R.station(g), body: R.bodyAt(g) }, low = g.landed || from.st?.ground, n = R.fly(g, to), st = R.station(g), body = R.bodyAt(g), name = st ? st.name : body ? body.name : detail(g.sys).belt.name, arrived = `You arrived after ${many(n, 'day')}.`;
-  const ship = g.ship, up = st && !st.ground ? st : null, parts = [low && ['descend', { body: from.body, st: from.st, ship, up: true }, 7], ['flight', { sys: s, from: low ? { st: null, body: from.body } : from, to: { st: up, body }, ship }, 12], up && ['bay', { ship, seed: name.length * 31 + to }, 7], st?.ground && ['descend', { body, st, ship }, 11]].filter(Boolean);
+  const ship = g.ship, up = st && !st.ground ? st : null, parts = [low && ['descend', { sys: s, body: from.body, st: from.st, ship, up: true }, 7], ['flight', { sys: s, from: low ? { st: null, body: from.body } : from, to: { st: up, body }, ship }, 12], up && ['bay', { sys: s, st, body, ship, seed: name.length * 31 + to }, 7], st?.ground && ['descend', { sys: s, body, st, ship }, 11]].filter(Boolean);
   const hold = () => wheel(s, st, body, name, n, arrived), go = () => g.hand ? (save(), hold()) : travel(name, `The autopilot is flying. ${many(n, 'day')} to ${name}.`, 'voyage', { parts, wheel: hold, end: st ? (st.ground ? 'land' : 'dock') : 'arrive' }, parts.reduce((a, p) => a + p[2], 0), () => home(arrived), st ? `You are down safely. Welcome to ${name}.` : `${name} is ${body ? 'below' : 'all around'} you.`, st ? 'Step outside' : 'Look around');
   onward = go; if (A.meet(g, 'fly')) { save(); trouble(`On the way to ${name}. `); } else go();
 }
@@ -308,10 +326,11 @@ function battle(news = '', last = null, keep = null) {
 
 // ---- Start ----
 hub.start(); display(hub.display);
+const pieces = ['a', 'b', 'c'].flatMap(s => ['plain', 'yellow', 'cyan', 'white', 'pink'].map(m => { const i = new Image(); i.src = `assets/clay/button-${s}-${m}.webp`; return i; })); Promise.all(pieces.map(i => i.decode())).then(() => game.classList.add('clay'), () => {}); // the plain buttons do until then
 try { scene = createScene($('view'), $('tag')); } catch { seen(); } // no 3D here: the words and choices still work
 function frame(ms) {
   requestAnimationFrame(frame); sound.duck(voice.enabled && !!window.speechSynthesis?.speaking); const dt = Math.min(.1, (ms - last) / 1000); last = ms;
   if (trip && !trip.done) { sound.engine(.25 + .75 * Math.sin(Math.min(1, trip.p) * Math.PI) ** .6); trip.p = Math.min(1, trip.p + dt * trip.rate * trip.fast); if (trip.p >= 1) trip.finish(); }
-  if (still && ms - drew < 200) return; drew = ms; if (room.on) { room.draw(ms / 1000, still); if (guest) scene?.draw(ms / 1000, still); } else scene?.draw(ms / 1000, still);
+  if (still && ms - drew < 200) return; drew = ms; sailOn(); if (room.on) { room.draw(ms / 1000, still); if (guest) scene?.draw(ms / 1000, still); } else scene?.draw(ms / 1000, still);
 }
 title(); requestAnimationFrame(frame); window.farLantern = { get sound() { return sound.state; } }; // for tests

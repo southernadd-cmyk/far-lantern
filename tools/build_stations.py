@@ -3,7 +3,8 @@
 import os,sys; import numpy as np, cv2; from PIL import Image,ImageFilter
 SRC=sys.argv[1]; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/clay')
 # areas to leave out, such as shadows and crumbs on the floor: outlines in the picture
-DROP={
+DROP={'ship-thistle-1':[[(335,336),(410,336),(410,350),(335,350)]],
+ 
  'station-telescope':[[(0,418),(110,418),(118,446),(170,446),(170,430),(768,430),(768,512),(0,512)]],'station-dome':[[(0,474),(240,474),(256,496),(350,496),(360,474),(768,474),(768,512),(0,512)]],
  'station-hammer':[[(0,412),(768,412),(768,512),(0,512)]],'station-raft':[[(0,436),(395,436),(420,450),(425,434),(768,434),(768,512),(0,512)],[(0,0),(768,0),(768,6),(0,6)]],'station-tether':[[(0,505),(768,505),(768,512),(0,512)]],
  'station-three':[[(0,372),(490,372),(505,392),(526,392),(530,372),(768,372),(768,512),(0,512)]],'station-long':[[(0,398),(205,398),(208,413),(228,413),(230,398),(432,398),(438,421),(452,421),(455,398),(768,398),(768,512),(0,512)]],'station-island':[[(0,440),(335,440),(345,467),(362,467),(372,440),(768,440),(768,512),(0,512)]],
@@ -23,7 +24,10 @@ for k,v in UNDER.items(): DROP[k]=[[tuple(map(int,q.split(','))) for q in v.spli
 DROP['ship-magpie-1'].append([(462,281),(500,299),(600,348),(655,386),(700,420),(712,430),(768,430),(768,100),(650,108),(528,207),(524,235),(497,255),(487,271),(464,268)])
 # how dark a pink has to be before it counts as the model's underside and not as shadow on the background
 DEEP={'station-castle':.5,'station-tether':.42,'station-spire':.6,'ship-wren-2':.55}
-NAMES=[v for v in sys.argv[2:] if v!='--all'] or [f'station-{n}' for n in 'grey long three telescope castle tether reef dome island hammer raft spire'.split()]+['ship-'+s for s in 'wren-2 drover-3 heron-2 ox-6 thistle-4 magpie-1 bellwether-5 kestrel-7 firetail-2 tortoise-2 halberd-1 packhorse-1 cathedral-1'.split()]
+# spare ships, for everybody else who flies about
+OTHERS={'ship-thistle-1':'raider','ship-magpie-2':'jackal','ship-firetail-5':'hook','ship-tortoise-3':'brute','ship-halberd-2':'spear','ship-magpie-5':'finch','ship-kestrel-4':'patrol','ship-drover-1':'trader1','ship-drover-2':'trader2','ship-packhorse-6':'trader3'}
+for k in OTHERS: DEEP[k]=.56
+NAMES=[v for v in sys.argv[2:] if v!='--all'] or [*OTHERS]+[f'station-{n}' for n in 'grey long three telescope castle tether reef dome island hammer raft spire'.split()]+['ship-'+s for s in 'wren-2 drover-3 heron-2 ox-6 thistle-4 magpie-1 bellwether-5 kestrel-7 firetail-2 tortoise-2 halberd-1 packhorse-1 cathedral-1'.split()]
 def shade(a): # the plain background, worked out from what is left once the model is ignored
     h,w,_=a.shape; y,x=np.mgrid[0:h,0:w]; u,v=x/w-.5,y/h-.5; P=np.stack([u*0+1,u,v,u*u,v*v,u*v,u**3,v**3,u*u*v,u*v*v,v**4,u**4],-1); near=np.zeros((h,w),bool); near[:,:14]=near[:,-14:]=near[8:22]=True
     for _ in range(12): B=P@np.linalg.lstsq(P[near],a[near],rcond=None)[0]; near=np.abs(a-B).max(-1)<14
@@ -35,6 +39,11 @@ for n in NAMES:
     if n[:4]=='ship': d=np.maximum(d,q[...,2]/np.maximum(q[...,0],.02)*.9) # purple hulls
     A=((d-1.1)/.14).clip(0,1); A=np.maximum(A,((DEEP.get(n,.68 if n[:4]!='ship' else .22)-s)/.08).clip(0,1))
     if n in UNDER: A=np.maximum(A,((.84-s)/.06).clip(0,1)); A=np.maximum(A,((.72-q[...,1]/np.maximum(q[...,0],.02))/.1).clip(0,1)*(q[...,0]>.8)) # bright red
+    if n in OTHERS: # what is left of the shadow: smooth, deep pink
+        h=cv2.cvtColor(p.clip(0,255).astype('uint8'),cv2.COLOR_RGB2HSV); m=((h[...,0]>161)&(h[...,0]<177)&(h[...,1]>120)).astype('uint8'); m=cv2.morphologyEx(cv2.medianBlur(m,9),cv2.MORPH_OPEN,np.ones((11,11))); k,L,st,_=cv2.connectedComponentsWithStats(m)
+        for i in range(1,k):
+            if st[i,4]<2500: m[L==i]=0
+        A=np.maximum(A,((.72-q[...,1]/np.maximum(q[...,0],.02))/.1).clip(0,1)*(q[...,0]>.8)); m=cv2.dilate(m,np.ones((9,9))); A=np.where((m>0)&(d<1.14),0,A)
     g=(A>.5).astype('uint8'); k,L,st,_=cv2.connectedComponentsWithStats(1-g)
     for i in range(1,k): # holes in the model are filled, unless plain background shows through them
         if st[i,4]<60 or st[i,4]<(200000 if n[:4]=='ship' else 60000) and st[i,0]>0 and st[i,1]>0 and st[i,0]+st[i,2]<W*2 and not ((s[L==i]>.5)&(d[L==i]<1.12)).mean()>.6 or n=='station-reef' and 0<st[i,0]: A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=1
@@ -47,6 +56,6 @@ for n in NAMES:
     edge=(cv2.erode((A>.97).astype('uint8'),np.ones((7,7)))==0)[...,None]; dull=np.minimum(rgb[...,:1],np.maximum(rgb[...,1:2],rgb[...,2:3])*1.12); pinkish=(rgb[...,2:3]>rgb[...,1:2]*1.08)&edge; rgb[...,:1]=np.where(pinkish,dull,rgb[...,:1]) # pink light on the rim
     dusk=((1.16-d)/.1).clip(0,1)*((.62-s)/.12).clip(0,1); dusk=cv2.GaussianBlur(dusk,(0,0),2)[...,None]; dusk*=n[:4]!='ship' or n in ('ship-wren-2','ship-drover-3','ship-kestrel-7','ship-tortoise-2','ship-halberd-1'); grey=rgb.mean(-1,keepdims=True)*[.62,.74,.86]; rgb=rgb*(1-dusk)+grey*dusk # undersides that only look pink because of the light from below
     q=Image.fromarray(np.dstack([rgb.clip(0,255),A*255]).astype('uint8'),'RGBA').filter(ImageFilter.UnsharpMask(1.6,50,2))
-    ship=n[:4]=='ship'; q=q.crop(q.split()[3].point(lambda v:255*(v>40)).getbbox()); q.thumbnail((720,720) if ship else (960,720),Image.LANCZOS); f=n if not ship or '--all' in sys.argv else n[:-2]
-    if ship and n not in ('ship-wren-2','ship-ox-6','ship-firetail-2','ship-halberd-1','ship-packhorse-1','ship-cathedral-1'): q=q.transpose(Image.FLIP_LEFT_RIGHT)
+    ship=n[:4]=='ship'; q=q.crop(q.split()[3].point(lambda v:255*(v>40)).getbbox()); q.thumbnail((560,560) if n in OTHERS else (720,720) if ship else (960,720),Image.LANCZOS); f=n if not ship or '--all' in sys.argv else 'ship-'+OTHERS[n] if n in OTHERS else n[:-2]
+    if ship and n not in ('ship-wren-2','ship-ox-6','ship-firetail-2','ship-halberd-1','ship-packhorse-1','ship-cathedral-1','ship-tortoise-3','ship-drover-1','ship-drover-2'): q=q.transpose(Image.FLIP_LEFT_RIGHT)
     q.save(os.path.join(OUT,f+'.webp'),quality=80,method=5,alpha_quality=85); print(f,q.size,os.path.getsize(os.path.join(OUT,f+'.webp'))//1024,'KB')

@@ -36,8 +36,11 @@ export const TOWN = {
 };
 // Ships and stations modelled in clay. Any other ship is drawn in 3D.
 export const CLAY_SHIPS = ['wren', 'drover', 'heron', 'ox', 'thistle', 'magpie', 'bellwether', 'kestrel', 'firetail', 'tortoise', 'halberd', 'packhorse', 'cathedral'];
+// Everybody else who flies about.
+export const OTHER_SHIPS = ['raider', 'jackal', 'hook', 'brute', 'spear', 'finch', 'patrol', 'trader1', 'trader2', 'trader3'];
 export const STATIONS = ['grey', 'long', 'three', 'telescope', 'castle', 'tether', 'dome', 'island', 'hammer', 'raft', 'spire'];
 // Which picture a port gets: neighbours in one system never share one, and it is the same on every visit.
+export const WORLDS = ['garden', 'gas', 'rock', 'ocean', 'lava', 'ice', 'desert'];
 export function portPic(system, at, st, body) {
   const n = hashText('port' + system) + at, flip = hashText('way' + st.name) % 2 === 1, type = body?.type || 'rock';
   if (st.ground) return n % 2 || type === 'gas' || type === 'lava' ? { name: 'station-legs', flip } : { name: `land-${type}`, station: 'reef', flip };

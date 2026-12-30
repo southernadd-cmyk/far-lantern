@@ -1,6 +1,6 @@
 // The painted rooms: a clay picture filling the stage, with light, dust and small moving things drawn on top.
 // Every place below is in the picture's own terms, 768 across, so it stays put however the picture is trimmed.
-import { lookOf, CLAY_SHIPS } from './clay.mjs'; import { hashText } from './galaxy.mjs';
+import { lookOf, CLAY_SHIPS, WORLDS } from './clay.mjs'; import { hashText } from './galaxy.mjs'; import { createSail } from './sail.mjs';
 const WIDE = 768, FIRE = '#ff9a3c', LAMP = '#ffc873', COLD = '#cfe6ff';
 // fy: which part to keep when a wide screen trims the top and bottom, 0 the top and 1 the bottom.
 export const ROOMS = {
@@ -19,8 +19,9 @@ export const ROOMS = {
   'station-legs': { fy: .8, high: 461, ship: [592, 345, 250], how: 'park', lights: [[664, 205, 80, '#8fe0c0']], dust: ['#e8d8c0', 16] },
   'station-planet': { fy: .22, ship: [430, 108, 190], how: 'hover', lights: [[150, 165, 150, '#7fd0ff']], dust: ['#e8d8c0', 18] },
   // Skies for the clay stations, one for each kind of world. place: the station and your ship are set out to suit the size of the screen.
-  ...Object.fromEntries(['garden', 'gas', 'rock', 'ocean', 'lava', 'ice', 'desert'].map(k => [`space-${k}`, { fy: .18, place: 'space', how: 'hover', lights: [[190, 160, 230, '#bfe0ea']], dust: ['#e6eef0', 18] }])),
-  ...Object.fromEntries(['garden', 'rock', 'ocean', 'ice', 'desert'].map(k => [`land-${k}`, { fy: .8, place: 'land', how: 'park', lights: [[430, 330, 230, LAMP]], dust: ['#f0e2c4', 18] }])),
+  ...Object.fromEntries(WORLDS.map(k => [`space-${k}`, { fy: .18, place: 'space', how: 'hover', lights: [[190, 160, 230, '#bfe0ea']], dust: ['#e6eef0', 18] }])),
+  ...Object.fromEntries(WORLDS.map(k => [`sky-${k}`, { fy: .4, sail: true, lights: [], dust: ['#e6eef0', 8] }])),
+  ...Object.fromEntries(WORLDS.filter(k => k !== 'gas').map(k => [`land-${k}`, { fy: .8, place: 'land', how: 'park', lights: [[430, 330, 230, LAMP]], dust: ['#f0e2c4', 18] }])),
   hangar: { fy: .66, ship: [424, 335, 350], how: 'hang', ropes: [[307, 224], [540, 268]], lights: [[70, 272, 70, LAMP], [122, 277, 60, LAMP], [298, 291, 50, LAMP], [429, 287, 70, LAMP], [671, 282, 60, LAMP]], dust: ['#ffe0b0', 16] },
   'shipyard-hooks': { fy: .35, lights: [[60, 150, 200, '#6fb6c0']], dust: ['#dfe8e6', 12] },
   'notice-board': { fy: .46, lights: [[380, 150, 260, LAMP]], dust: ['#dfeaf0', 10], board: true },
@@ -80,11 +81,14 @@ export function createRoom(stage, guest = () => {}) {
   const seat = w => { if (w === who) return; who = w; clay_ = w ? lookOf(w) : null; clay_?.files.forEach(model); const g = w && !clay_ && spec.guest ? w : null; stage.classList.toggle('guest', !!g); if (!g) front.style.cssText = ''; laid = ''; guest(g); };
   const moor = id => { id = id && (spec.ship || spec.place) ? id : null; if (id === moored) return; moored = id; made = CLAY_SHIPS.includes(id); if (made) model(`ship-${id}`); const deep = id && !made; stage.classList.toggle('guest', !!deep); if (!deep) front.style.cssText = ''; laid = ''; afloat = !!guest(null, deep && { ship: id, how: spec.how }); };
   // Where the ship goes, as the middle and size of a square; and where a clay station goes, as its middle, its foot and the room it has.
-  const across = (u, x0, W) => x0 + W * (args.flip ? 1 - u : u), berth = (x0, y0, W, H) => spec.ship || (spec.place === 'land' ? [across(.17, x0, W), y0 + H * .7, Math.min(W * .3, H * .75)] : [across(.86, x0, W), y0 + H * .34, Math.min(W * .3, H * .8)]);
+  const across = (u, x0, W) => x0 + W * (args.flip ? 1 - u : u), berth = (x0, y0, W, H) => spec.ship || (spec.place === 'land' ? [across(args.station ? .17 : .6, x0, W), y0 + H * .7, Math.min(W * .3, H * .75)] : [across(.86, x0, W), y0 + H * .34, Math.min(W * .3, H * .8)]);
+  const sail = createSail(c, model);
   function dock(t, x0, y0, W, H) { // the clay station, and a clay ship beside it
     const m = spec.place && args.station && model(`station-${args.station}`); if (m) { const land = spec.place === 'land', p = m.naturalWidth / m.naturalHeight, tall = Math.min(H * (land ? .9 : .92), W * (land ? .66 : .6) / p), wide = tall * p, x = across(land ? .62 : .47, x0, W), y = land ? y0 + H * .98 - tall / 2 : y0 + H * .5 + Math.sin(t * .35) * 1.6; if (land) { c.fillStyle = '#120a0866'; c.beginPath(); c.ellipse(x, y + tall * .43, wide * .53, tall * .1, 0, 0, 7); c.fill(); } c.save(); c.translate(x, y); if (args.flip) c.scale(-1, 1); c.drawImage(m, -wide / 2, -tall / 2, wide, tall); c.restore(); }
-    const s = moored && made && model(`ship-${moored}`); if (!s) return; const [x, y, z] = berth(x0, y0, W, H), p = s.naturalWidth / s.naturalHeight, wide = Math.min(z * (spec.how === 'hang' ? .76 : .78), z * .62 * p), tall = wide / p, still = spec.how === 'park', left = spec.how !== 'hang' && x > x0 + W / 2;
-    if (still) { c.fillStyle = '#120a0877'; c.beginPath(); c.ellipse(x, y + tall * .46, wide * .46, tall * .13, 0, 0, 7); c.fill(); } c.save(); c.translate(x, y + (still ? 0 : Math.sin(t * .6) * z * .012)); c.rotate(still ? 0 : Math.sin(t * .5) * .018); if (left) c.scale(-1, 1); c.drawImage(s, -wide / 2, -tall / 2, wide, tall); c.restore();
+    const s = moored && made && model(`ship-${moored}`); if (!s) return; const [X, Y, Z] = berth(x0, y0, W, H), p = s.naturalWidth / s.naturalHeight, wide0 = Math.min(Z * (spec.how === 'hang' ? .76 : .78), Z * .62 * p), still = spec.how === 'park';
+    // come: how far in it is, from 0 far off to 1 in its place. It lands straight down, and glides in to a station from the near side.
+    const k = args.come ? Math.max(0, Math.min(1, args.come())) : 1, far = (1 - k) ** 2 * (1 + .6 * k), side = X > x0 + W / 2 ? 1 : -1, x = Math.max(x0 + wide0 * .52, Math.min(x0 + W - wide0 * .52, X)) + (still ? 0 : far * ((side > 0 ? x0 + W - X : X - x0) + wide0 * 1.1)) * side, y = Y - (still ? far * (Y - y0 + wide0 / p * .7) : -far * H * .2), z = Z, wide = wide0 * (1 + far * (still ? .35 : 1.1)), tall = wide / p, left = spec.how !== 'hang' && side > 0;
+    if (still) { c.save(); c.globalAlpha = Math.max(0, 1 - far * 1.5); c.fillStyle = '#120a0877'; c.beginPath(); c.ellipse(x, Y + wide0 / p * .46, wide0 * .46, wide0 / p * .13, 0, 0, 7); c.fill(); c.restore(); } if (k < 1) sail.glow(x + (left ? 1 : -1) * wide * .45, y, wide * .24, '#ffb45e', Math.min(1, (1 - k) * 4) * .4); c.save(); c.translate(x, y + (still ? 0 : Math.sin(t * .6) * z * .012)); c.rotate(still ? 0 : Math.sin(t * .5) * .018); if (left) c.scale(-1, 1); c.drawImage(s, -wide / 2, -tall / 2, wide, tall); c.restore();
   }
   const off = () => { if (name && spec) { seat(null); moor(null); } name = null; img.hidden = air.hidden = true; stage.classList.remove('room'); };
   // What part of the picture shows: how big one of its steps is, and its top left corner.
@@ -106,12 +110,13 @@ export function createRoom(stage, guest = () => {}) {
   }
   return {
     get on() { return !!name; },
+    ready(list) { list.filter(Boolean).forEach(model); },
     fetch(list) { for (const n of list) if (!ahead.has(n)) { ahead.add(n); new Image().src = url(n); } },
     // Resolves false if the picture could not be had, so the caller can show something else.
     show(n, more = {}) {
-      on = null; if (n === name && !more.flip === !args.flip) { args = more; if (more.who && more.who === who) pose++; else { pose = 0; seat(more.who || null); } moor(more.ship); return Promise.resolve(true); }
+      on = null; if (n === name && !more.flip === !args.flip) { args = more; if (more.who && more.who === who) pose++; else { pose = 0; seat(more.who || null); } if (!spec.sail) moor(more.ship); if (more.foes) sail.needs(more).forEach(model); return Promise.resolve(true); }
       if (name) { seat(null); moor(null); } const mine = ++turn; name = n; spec = more.flip ? mirror(ROOMS[n]) : ROOMS[n]; args = more; pose = 0; laid = ''; if (more.station) model(`station-${more.station}`); more.notes?.forEach(x => lookOf(x.who)?.files.slice(0, 1).forEach(model)); const p = new Image(), soon = f => f && (model(f), held.get(f).decode().catch(() => {})); p.src = url(n); stage.classList.add('room'); // nothing else shows while it loads
-      return Promise.all([p.decode(), soon(more.station && `station-${more.station}`), soon(CLAY_SHIPS.includes(more.ship) && ROOMS[n].how && `ship-${more.ship}`)]).then(() => { if (mine !== turn) return true; img.src = p.src; img.classList.toggle('flip', !!more.flip); laid = ''; img.hidden = air.hidden = false; stage.classList.add('room'); if (!who) seat(args.who || null); moor(args.ship); return true; }, () => { if (mine !== turn) return true; off(); return false; });
+      return Promise.all([p.decode(), ...(ROOMS[n].sail ? sail.needs(more).map(soon) : []), soon(more.station && `station-${more.station}`), soon(CLAY_SHIPS.includes(more.ship) && ROOMS[n].how && `ship-${more.ship}`)]).then(() => { if (mine !== turn) return true; img.src = p.src; img.classList.toggle('flip', !!more.flip); laid = ''; img.hidden = air.hidden = false; stage.classList.add('room'); if (!who) seat(args.who || null); if (!spec.sail) moor(args.ship); return true; }, () => { if (mine !== turn) return true; off(); return false; });
     },
     hide() { turn++; off(); },
     look(id) { on = id; if (args.ships?.includes(id)) { args.ship = id; if (name && !img.hidden) moor(id); } const w = args.faces?.[id]; if (w && name && !img.hidden) seat(w); else if (w) args.who = w; },
@@ -121,7 +126,7 @@ export function createRoom(stage, guest = () => {}) {
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(k * ratio, 0, 0, k * ratio, -x0 * k * ratio, -y0 * k * ratio);
       if (spec.small && args.seed) { const r = hashText('table' + args.seed); spec.small.forEach(([x, y, tall], i) => { const m = i !== r % 4 && model(`small${(r + i * 2) % 5}`); if (m) stand(m, x, y, tall, t, i + 2); }); }
       if (moored && (afloat || made && model(`ship-${moored}`)) && spec.ropes) { const [a, b, z] = spec.ship; for (const [w, col] of [[4.5, '#2b2320'], [2.4, '#a98c66']]) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; spec.ropes.forEach(([x, y], i) => { c.beginPath(); c.moveTo(x, y); c.lineTo(a + (i ? 1 : -1) * z * .12, b - z * .1); c.stroke(); }); } }
-      if (!spec.eye) dock(t, x0, y0, w / k, h / k);
+      if (spec.sail) sail.draw({ x0, y0, W: w / k, H: h / k }, t, args, still, on); else if (!spec.eye) dock(t, x0, y0, w / k, h / k);
       if (spec.front && stage.classList.contains('guest')) spec.front.forEach(cover);
       let shine = null; if (clay_ && spec.seat?.[clay_.kind]) { const m = model(clay_.files[pose % clay_.files.length]), [x, y, tall] = spec.seat[clay_.kind]; if (m) { const wide = stand(m, x, y, clay_.kind === 'human' ? tall * m.naturalHeight / 600 : tall, t); // a tall hat adds to a person's height
         if (clay_.kind === 'human' && spec.behind) cover(spec.behind); if (clay_.kind === 'telly') shine = [x - wide * .06, y - tall * .52, tall * .55]; } }
