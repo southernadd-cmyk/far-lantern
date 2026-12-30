@@ -28,18 +28,37 @@ DEEP={'station-castle':.5,'station-tether':.42,'station-spire':.6,'ship-wren-2':
 PINK={**{f'station-{n}':0 for n in 'theatre causeway terrace palace parade minarets liner tide-1 tide-2 tide-3 tide-4 umbrella-1'.split()},**{f'station-{n}':1 for n in 'knot-1 knot-2 knot-3 knot-4 tangle-1 tangle-2 tangle-3'.split()}}
 # cut out by how pink each spot is beside the background, bright or dark: for black clay and deep shadows
 HUE=[f'station-{n}' for n in 'goat-1 goat-2 goat-3 goat-4 umbrella-3 umbrella-5'.split()]
+# black, brown and gold together: pink has more blue in it than green, and those have less
+WARM=[f'station-kettle-{n}' for n in range(1,9)]+[f'station-fleece-{n}' for n in (2,3,5)]+[f'station-hull-{n}' for n in range(1,11)]+['station-read-1','station-post-3','station-post-4','station-post-8']
 # pink things on pink: the background is whatever can be reached from a smooth patch of it without crossing an outline
 FLOOD=['station-umbrella-2','station-umbrella-4']
 # red things that belong to the model
 KEEP={'station-theatre':[[(366,368),(362,300),(375,250),(400,215),(440,203),(480,215),(505,255),(512,310),(508,362),(480,372),(420,366)]]}
 oval=lambda x,y,a,b:[(int(x+a*np.cos(k/18*np.pi)),int(y+b*np.sin(k/18*np.pi))) for k in range(36)]
 KEEP['station-tangle-2']=[oval(204,230,154,155)]; KEEP['station-tangle-3']=[oval(385,256,207,205)]
+# pictures that run off the edge are trimmed into an island
+DROP.update({'station-kettle-1':[[(0,0),(28,0),(28,350),(12,400),(30,450),(90,490),(200,506),(200,512),(0,512)],[(768,0),(742,0),(742,340),(756,400),(735,450),(670,490),(560,506),(560,512),(768,512)]],
+ 'station-kettle-2':[[(0,0),(20,150),(0,240),(4,330),(22,395),(60,450),(130,492),(230,508),(230,512),(0,512)],[(768,0),(752,150),(768,240),(764,330),(746,395),(706,450),(636,492),(540,508),(540,512),(768,512)]],
+ 'station-kettle-4':[[(0,0),(146,0),(146,512),(0,512)],[(650,0),(768,0),(768,512),(606,512),(606,455),(622,400),(622,235),(650,215)]]})
+# red clay on pink, which only an eye can tell apart
+KEEP.update({'station-hull-2':[oval(653,103,74,34),[(217,60),(262,58),(266,100),(262,115),(216,112)]],'station-hull-3':[[(88,322),(170,365),(225,385),(262,430),(320,457),(350,440),(376,398),(376,385),(200,330)],[(515,385),(521,414),(580,404),(640,373),(684,335),(688,312),(600,330)]],
+ 'station-hull-5':[[(98,366),(128,424),(520,428),(600,404),(650,398),(690,330),(100,330)]],'station-hull-7':[[(487,300),(534,300),(526,323),(490,321)],[(37,268),(80,268),(72,297),(46,298)],[(262,180),(310,180),(310,206),(262,204)],[(389,176),(427,176),(427,194),(389,194)]],
+ 'station-hull-10':[[(163,381),(218,370),(218,407),(166,421)],[(373,350),(430,329),(431,361),(375,374)]],
+ 'station-read-3':[[(130,222),(165,190),(330,181),(600,193),(653,232),(662,250),(652,266),(654,330),(678,345),(668,362),(525,435),(497,437),(360,385),(142,318),(147,240)]],
+ 'station-post-6':[[(150,400),(150,330),(250,330),(288,215),(520,215),(530,330),(640,330),(642,436),(692,450),(696,462),(540,480),(180,482),(170,455)]],
+ 'station-read-2':[[(108,118),(250,135),(262,188),(318,188),(325,136),(455,136),(460,188),(500,182),(505,126),(660,110),(668,370),(690,440),(70,450),(92,370)]]})
+DROP['station-post-2']=[[(300,403),(468,403),(468,450),(300,450)]]
+DROP['station-read-3']=[[(380,490),(768,490),(768,512),(380,512)]]
+DROP['station-fleece-6']=[[(40,414),(222,414),(290,432),(300,446),(40,460)],[(560,392),(768,392),(768,512),(560,512)]]
+DROP['station-fleece-1']=[[(100,436),(352,436),(352,480),(100,480)],[(420,436),(700,436),(700,480),(420,480)]]
+DROP['station-kettle-1'].append([(0,501),(768,501),(768,512),(0,512)]); KEEP['station-kettle-2']=[[(0,250),(100,240),(768,240),(768,512),(0,512)]]
 DROP.update({'station-goat-1':[[(300,412),(400,437),(480,460),(545,470),(620,476),(620,512),(300,512)]],'station-umbrella-4':[[(712,345),(768,345),(768,425),(722,425),(722,398)]],'station-umbrella-5':[[(0,474),(48,474),(48,512),(0,512)]],'station-terrace':[[(0,330),(75,330),(75,385),(40,400),(38,440),(0,440)]],'station-palace':[[(0,0),(70,0),(70,375),(28,430),(28,512),(0,512)]],'station-parade':[[(712,150),(768,150),(768,370),(755,370),(740,285),(712,275)]],
  'station-minarets':[[(682,200),(768,200),(768,512),(640,512),(682,458)]],'station-tangle-1':[[(682,300),(768,300),(768,512),(600,512),(650,492),(682,440)]]})
 # spare ships, for everybody else who flies about
 OTHERS={'ship-thistle-1':'raider','ship-magpie-2':'jackal','ship-firetail-5':'hook','ship-tortoise-3':'brute','ship-halberd-2':'spear','ship-magpie-5':'finch','ship-kestrel-4':'patrol','ship-drover-1':'trader1','ship-drover-2':'trader2','ship-packhorse-6':'trader3'}
 for k in OTHERS: DEEP[k]=.56
-NAMES=[v for v in sys.argv[2:] if v!='--all'] or [*OTHERS]+[f'station-{n}' for n in 'grey long three telescope castle tether reef dome island hammer raft spire wand totem theatre causeway terrace palace parade minarets liner knot-1 knot-2 knot-3 knot-4 tangle-1 tangle-2 tangle-3 tangle-4 tide-1 tide-2 tide-3 tide-4 umbrella-1 umbrella-2 umbrella-3 umbrella-4 umbrella-5 goat-1 goat-2 goat-3 goat-4'.split()]+['ship-'+s for s in 'wren-2 drover-3 heron-2 ox-6 thistle-4 magpie-1 bellwether-5 kestrel-7 firetail-2 tortoise-2 halberd-1 packhorse-1 cathedral-1'.split()]
+for k in 'read-2 read-3 read-4 read-5 post-1 post-2 post-5 post-6 post-7'.split(): DEEP['station-'+k]=.36
+NAMES=[v for v in sys.argv[2:] if v!='--all'] or [*OTHERS]+[f'station-{n}' for n in 'grey long three telescope castle tether reef dome island hammer raft spire wand totem theatre causeway terrace palace parade minarets liner knot-1 knot-2 knot-3 knot-4 tangle-1 tangle-2 tangle-3 tangle-4 tide-1 tide-2 tide-3 tide-4 umbrella-1 umbrella-2 umbrella-3 umbrella-4 umbrella-5 goat-1 goat-2 goat-3 goat-4 kettle-1 kettle-2 kettle-3 kettle-4 kettle-5 kettle-6 kettle-7 kettle-8 fleece-1 fleece-2 fleece-3 fleece-4 fleece-5 fleece-6 hull-1 hull-2 hull-3 hull-4 hull-5 hull-6 hull-7 hull-8 hull-9 hull-10 hull-11 read-1 read-2 read-3 read-4 read-5 read-6 read-7 post-1 post-2 post-3 post-4 post-5 post-6 post-7 post-8 post-9'.split()]+['ship-'+s for s in 'wren-2 drover-3 heron-2 ox-6 thistle-4 magpie-1 bellwether-5 kestrel-7 firetail-2 tortoise-2 halberd-1 packhorse-1 cathedral-1'.split()]
 def shade(a): # the plain background, worked out from what is left once the model is ignored
     h,w,_=a.shape; y,x=np.mgrid[0:h,0:w]; u,v=x/w-.5,y/h-.5; P=np.stack([u*0+1,u,v,u*u,v*v,u*v,u**3,v**3,u*u*v,u*v*v,v**4,u**4],-1); near=np.zeros((h,w),bool); near[:,:14]=near[:,-14:]=near[8:22]=True
     for _ in range(12): B=P@np.linalg.lstsq(P[near],a[near],rcond=None)[0]; near=np.abs(a-B).max(-1)<14
@@ -62,6 +81,14 @@ for n in NAMES:
         A=(((.66 if n=='station-umbrella-5' else .74)*cb-c)/(.2*cb)).clip(0,1); A=np.maximum(A,((62-f[...,0])/14).clip(0,1)); k,L,st,_=cv2.connectedComponentsWithStats((A<.5).astype('uint8'))
         for i in range(1,k): # bone and horn with pink light on them
             if st[i,0]>3 and st[i,1]>3 and st[i,0]+st[i,2]<W*2-3 and st[i,1]+st[i,3]<H*2-3 and st[i,4]<30000 and np.median((c/cb)[L==i])<.8: A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=1
+    if n in WARM:
+        f=cv2.GaussianBlur(p,(0,0),1.4); x=(f[...,2]-f[...,1])/np.maximum(f[...,0],40); rim=np.zeros(x.shape,bool); rim[:,:24]=rim[:,-24:]=rim[:40]=True; rim&=(x>.05)&((f[...,0]-f[...,1])/np.maximum(f[...,0],40)>.25); xb=np.median(x[rim]); print(n,'pink',round(float(xb),3))
+        cb=np.median(((f[...,0]-f[...,1])/np.maximum(f[...,0],40))[rim]); c=(f[...,0]-f[...,1])/np.maximum(f[...,0],40)
+        if n in ('station-kettle-4','station-kettle-5'): b=np.broadcast_to(np.median(p[rim],0),p.shape)
+        A=((.3*xb-x)/(.3*xb)).clip(0,1)*(f[...,0]>70); A=np.maximum(A,((.58*cb-c)/(.15*cb)).clip(0,1)); A=np.maximum(A,((62-f[...,0])/14).clip(0,1)*((c<.5)|(f[...,0]<26)|('hull' not in n))); k,L,st,_=cv2.connectedComponentsWithStats((A<.5).astype('uint8'))
+        A[cv2.dilate((st[:,4]<(150 if n[8:12] in ('hull','read') else 400))[L].astype('uint8'),np.ones((5,5)))>0]=1
+        for i in range(1,k):
+            if st[i,4]>=150 and n[8:12] in ('hull','read') and st[i,0]>3 and st[i,1]>3 and st[i,0]+st[i,2]<size[0]-3 and st[i,1]+st[i,3]<size[1]-3 and np.median(x[L==i])<.72*xb or 400<=st[i,4]<6000 and n[8:12] not in ('hull','read') and np.median(f[...,0][L==i])<.6*np.median(b[...,0]): A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=1
     if 'goat' in n: # grey clay with pink light in its darker corners: fill the specks, and take the pink out below
         s1=(A>.5).astype('uint8'); near=lambda k: cv2.morphologyEx(s1,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k)))>0; A[near(9)|near(41)&(f[...,0]<.6*b[...,0])]=1
     if n in FLOOD:
@@ -72,8 +99,9 @@ for n in NAMES:
         A=np.maximum(A*(cv2.resize(M[1:-1,1:-1],size)==0),cv2.GaussianBlur((cv2.resize(M[1:-1,1:-1],size,interpolation=cv2.INTER_LINEAR)<128).astype('float32'),(0,0),1.2))
         if n=='station-umbrella-2': x=cv2.GaussianBlur(p,(0,0),2); A*=1-((x[...,2]/np.maximum(x[...,0],1)<.66)&(c>.42)) # its shadow on the wall
     g=(A>.5).astype('uint8'); k,L,st,_=cv2.connectedComponentsWithStats(1-g)
+    A[cv2.dilate((st[:,4]<60)[L].astype('uint8'),np.ones((5,5)))>0]=1
     for i in range(1,k): # holes in the model are filled, unless plain background shows through them
-        if st[i,4]<60 or n not in HUE+FLOOD and st[i,4]<(200000 if n[:4]=='ship' else 60000) and st[i,0]>0 and st[i,1]>0 and st[i,0]+st[i,2]<W*2 and not ((s[L==i]>.5)&(d[L==i]<1.12)).mean()>.6 or n=='station-reef' and 0<st[i,0]: A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=1
+        if st[i,4]>=60 and n not in HUE+FLOOD+WARM and st[i,4]<(200000 if n[:4]=='ship' else 60000) and st[i,0]>0 and st[i,1]>0 and st[i,0]+st[i,2]<W*2 and not ((s[L==i]>.5)&(d[L==i]<1.12)).mean()>.6 or n=='station-reef' and 0<st[i,0]: A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=1
     if n in PINK:
         h=cv2.cvtColor(p.clip(0,255).astype('uint8'),cv2.COLOR_RGB2HSV); m=((h[...,0]>160)&(h[...,0]<179)&(h[...,1]>95)).astype('uint8'); m=cv2.morphologyEx(cv2.medianBlur(m,5),cv2.MORPH_OPEN,np.ones((5,5))); k,L,st,_=cv2.connectedComponentsWithStats(m)
         for i in range(1,k):
@@ -83,13 +111,13 @@ for n in NAMES:
     keep=np.zeros(A.shape,'uint8')
     for q in KEEP.get(n,()): cv2.fillPoly(keep,[np.array(q,'int32')*2],1); A[keep>0]=1
     for q in DROP.get(n,()): z=np.zeros(A.shape,'uint8'); cv2.fillPoly(z,[np.array(q,'int32')*2],1); A[z>0]=0
-    k,L,st,_=cv2.connectedComponentsWithStats((A>.4).astype('uint8')); big=1+np.argmax(st[1:,4])
+    k,L,st,_=cv2.connectedComponentsWithStats((A>.4).astype('uint8')); big=1+np.argmax(st[1:,4]); A[cv2.dilate((st[:,4]<90)[L].astype('uint8'),np.ones((5,5)))*(L!=big)>0]=0
     for i in range(1,k):
-        if i!=big and (n[:4]=='ship' or st[i,4]<90 or st[i,0]<3 or st[i,1]<3 or st[i,0]+st[i,2]>W*2-3 or st[i,1]+st[i,3]>H*2-3): A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=0
+        if st[i,4]>=90 and i!=big and (st[i,4]<1500 and A[L==i].mean()<.75 or n[:4]=='ship' or st[i,4]<90 or st[i,0]<3 or st[i,1]<3 or st[i,0]+st[i,2]>W*2-3 or st[i,1]+st[i,3]>H*2-3): A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=0
     if n[:4]=='ship': A*=cv2.dilate((L==big).astype('uint8'),np.ones((7,7)))
     A=cv2.GaussianBlur(np.minimum(A,cv2.erode(A,np.ones((3,3)))),(0,0),.9); K=np.maximum(A,.3)[...,None]; rgb=np.where(A[...,None]<.985,(p-(1-K)*b)/K,p)
     edge=(cv2.erode((A>.97).astype('uint8'),np.ones((7,7)))==0)[...,None]; dull=np.minimum(rgb[...,:1],np.maximum(rgb[...,1:2],rgb[...,2:3])*1.12); pinkish=(rgb[...,2:3]>rgb[...,1:2]*1.08)&edge; rgb[...,:1]=np.where(pinkish,dull,rgb[...,:1]) # pink light on the rim
-    dusk=((1.16-d)/.1).clip(0,1)*((.62-s)/.12).clip(0,1); dusk=(cv2.GaussianBlur(dusk,(0,0),2)*(keep==0))[...,None]; dusk*=n not in HUE+FLOOD; dusk*=n[:4]!='ship' or n in ('ship-wren-2','ship-drover-3','ship-kestrel-7','ship-tortoise-2','ship-halberd-1'); grey=rgb.mean(-1,keepdims=True)*[.62,.74,.86]; rgb=rgb*(1-dusk)+grey*dusk # undersides that only look pink because of the light from below
+    dusk=((1.16-d)/.1).clip(0,1)*((.62-s)/.12).clip(0,1); dusk=(cv2.GaussianBlur(dusk,(0,0),2)*(keep==0))[...,None]; dusk*=n not in HUE+FLOOD+WARM; dusk*=n[:4]!='ship' or n in ('ship-wren-2','ship-drover-3','ship-kestrel-7','ship-tortoise-2','ship-halberd-1'); grey=rgb.mean(-1,keepdims=True)*[.62,.74,.86]; rgb=rgb*(1-dusk)+grey*dusk # undersides that only look pink because of the light from below
     if 'goat' in n: rgb=(rgb@[.2,.45,.35])[...,None]*[.96,.99,1.04]
     q=Image.fromarray(np.dstack([rgb.clip(0,255),A*255]).astype('uint8'),'RGBA').filter(ImageFilter.UnsharpMask(1.6,50,2))
     ship=n[:4]=='ship'; q=q.crop(q.split()[3].point(lambda v:255*(v>40)).getbbox()); q.thumbnail((560,560) if n in OTHERS else (720,720) if ship else (960,720),Image.LANCZOS); f=n if not ship or '--all' in sys.argv else 'ship-'+OTHERS[n] if n in OTHERS else n[:-2]
