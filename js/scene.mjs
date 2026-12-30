@@ -283,6 +283,12 @@ gl_FragColor=vec4(col,1.);
       sky.visible = false; renderer.setClearColor(0, 0); camera.fov = 26; W = 0;
       return { tick(t) { p.rotation.y = .12 + Math.sin(t * .4) * .03; const h = p.getObjectByName('head'); if (h) { h.rotation.z = Math.sin(t * .55) * .05; h.rotation.y = Math.sin(t * .31) * .12; } const shut = t % 4.3 > 4.15; p.traverse(o => { if (o.name === 'eye') o.scale.y = shut ? .15 : 1; }); cam(0, 2.1, 8, 0, 1.5, 0); } };
     },
+    // A ship on its own, to go in front of a painted place.
+    moored({ ship: id, how }) {
+      const s = ship(id), hold = put(new T.Group()), b = new T.Box3().setFromObject(s), size = b.getSize(V()).length(), mid = b.getCenter(V()); s.position.sub(mid); hold.add(s); hold.scale.setScalar(2 / size); flames(s, how === 'hover' ? .08 : 0);
+      sky.visible = false; renderer.setClearColor(0, 0); camera.fov = 26; W = 0;
+      return { tick(t) { const go = how === 'park' ? 0 : 1; hold.position.y = how === 'hover' ? Math.sin(t * .6) * .03 : 0; hold.rotation.set(0, (how === 'hang' ? .75 : how === 'park' ? 2.45 : -.7) + go * Math.sin(t * .22) * .12, go * Math.sin(t * .5) * .025); cam(0, how === 'park' ? 1.3 : .9, 4.7, 0, 0, 0); } };
+    },
     // The shelf in the galley. close: one thing, held up to the light. The highlight lifts whatever it is on.
     shelf({ things = [], close }) {
       const make = shapes({ T, M, mesh, ball, tube, box, paint, glow }), wood = paint('#7a4a2c'), wall = glowMat('#173d43'), all = new Map(); put(mesh(box(16, 12, .2), wall, 0, 1, -.75)); for (let i = 0; i < 17; i++) put(mesh(box(.035, 12, .03), M.dark, -7.2 + i * .9, 1, -.64));

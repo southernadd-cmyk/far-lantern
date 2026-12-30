@@ -14,6 +14,11 @@ export const ROOMS = {
   gear: { fy: .74, lights: [[414, 66, 240, '#eaf6d8']], dust: ['#fff3cf', 8] },
   cabin: { fy: .2, high: 502, lights: [[232, 60, 170, COLD]], dust: ['#dff0ff', 12] },
   standing: { fy: .4, lights: [[384, 30, 260, '#dfe9cf']], dust: ['#f4f0d0', 16], arms: true },
+  // Outside. ship: the middle of the square your own ship is drawn in, and how big it is; how: the way it hangs there.
+  'station-pier': { fy: .3, high: 467, ship: [505, 130, 250], how: 'hover', lights: [[595, 38, 170, '#9fe6e6'], [257, 185, 60, '#6fb6ff']], dust: ['#cfe8ea', 22] },
+  'station-legs': { fy: .8, high: 461, ship: [592, 345, 250], how: 'park', lights: [[664, 205, 80, '#8fe0c0']], dust: ['#e8d8c0', 16] },
+  hangar: { fy: .66, ship: [424, 335, 350], how: 'hang', ropes: [[307, 224], [540, 268]], lights: [[70, 272, 70, LAMP], [122, 277, 60, LAMP], [298, 291, 50, LAMP], [429, 287, 70, LAMP], [671, 282, 60, LAMP]], dust: ['#ffe0b0', 16] },
+  'shipyard-hooks': { fy: .35, lights: [[60, 150, 200, '#6fb6c0']], dust: ['#dfe8e6', 12] },
   'notice-board': { fy: .46, lights: [[380, 150, 260, LAMP]], dust: ['#dfeaf0', 10], board: true },
   // Rooms for talking in. eye: where to look, and how much closer. seat: where a frog sits on the table, and where a TV-head rests both hands.
   crew: { fy: .5, eye: [410, 262, 1.3], seat: { frog: [410, 356, 182], telly: [407, 337, 168], human: [410, 331, 196] },
@@ -64,11 +69,13 @@ export const HAS_MODEL = Object.keys(ITEMS), drawModel = (c, id) => ITEMS[id](cl
 const held = new Map(), model = n => { let m = held.get(n); if (!m) { m = new Image(); m.src = `assets/clay/${n}.webp`; held.set(n, m); } return m.complete && m.naturalWidth ? m : null; };
 
 // guest(who) is called when somebody with no clay model should sit at the table, and with null when nobody should.
+const mirror = s => ({ ...s, fy: s.fy, ship: [WIDE - s.ship[0], ...s.ship.slice(1)], lights: s.lights.map(([x, ...l]) => [WIDE - x, ...l]) });
 export function createRoom(stage, guest = () => {}) {
   const img = document.createElement('img'), air = document.createElement('canvas'), c = air.getContext('2d'), front = document.getElementById('view'); img.id = 'room'; air.id = 'air'; img.alt = ''; img.draggable = false; img.hidden = air.hidden = true; air.setAttribute('aria-hidden', 'true'); stage.append(img, air);
-  let name = null, spec = null, args = {}, on = null, who = null, clay_ = null, pose = 0, turn = 0, laid = ''; const ahead = new Set(), url = n => `assets/rooms/${n}.webp`;
+  let name = null, spec = null, args = {}, on = null, who = null, clay_ = null, pose = 0, turn = 0, laid = '', moored = null, afloat = false; const ahead = new Set(), url = n => `assets/rooms/${n}.webp`;
   const seat = w => { if (w === who) return; who = w; clay_ = w ? lookOf(w) : null; clay_?.files.forEach(model); const g = w && !clay_ && spec.guest ? w : null; stage.classList.toggle('guest', !!g); if (!g) front.style.cssText = ''; laid = ''; guest(g); };
-  const off = () => { if (name && spec) seat(null); name = null; img.hidden = air.hidden = true; stage.classList.remove('room'); };
+  const moor = id => { id = id && spec.ship ? id : null; if (id === moored) return; moored = id; stage.classList.toggle('guest', !!id); if (!id) front.style.cssText = ''; laid = ''; afloat = !!guest(null, id && { ship: id, how: spec.how }); };
+  const off = () => { if (name && spec) { seat(null); moor(null); } name = null; img.hidden = air.hidden = true; stage.classList.remove('room'); };
   // What part of the picture shows: how big one of its steps is, and its top left corner.
   function view(w, h) {
     const high = spec.high || 512, cover = Math.max(w / WIDE, h / high), k = spec.eye ? Math.max(cover, Math.min(cover * spec.eye[2], h / 205)) : cover, W = w / k, H = h / k; if (!spec.eye) return [k, (WIDE - W) / 2, (high - H) * spec.fy];
@@ -91,17 +98,18 @@ export function createRoom(stage, guest = () => {}) {
     fetch(list) { for (const n of list) if (!ahead.has(n)) { ahead.add(n); new Image().src = url(n); } },
     // Resolves false if the picture could not be had, so the caller can show something else.
     show(n, more = {}) {
-      on = null; if (n === name) { args = more; if (more.who && more.who === who) pose++; else { pose = 0; seat(more.who || null); } return Promise.resolve(true); }
-      if (name) seat(null); const mine = ++turn; name = n; spec = ROOMS[n]; args = more; pose = 0; laid = ''; more.notes?.forEach(x => lookOf(x.who)?.files.slice(0, 1).forEach(model)); const p = new Image(); p.src = url(n);
-      return p.decode().then(() => { if (mine !== turn) return true; img.src = p.src; laid = ''; img.hidden = air.hidden = false; stage.classList.add('room'); if (!who) seat(args.who || null); return true; }, () => { if (mine !== turn) return true; off(); return false; });
+      on = null; if (n === name && !more.flip === !args.flip) { args = more; if (more.who && more.who === who) pose++; else { pose = 0; seat(more.who || null); } moor(more.ship); return Promise.resolve(true); }
+      if (name) { seat(null); moor(null); } const mine = ++turn; name = n; spec = more.flip ? mirror(ROOMS[n]) : ROOMS[n]; args = more; pose = 0; laid = ''; more.notes?.forEach(x => lookOf(x.who)?.files.slice(0, 1).forEach(model)); const p = new Image(); p.src = url(n);
+      return p.decode().then(() => { if (mine !== turn) return true; img.src = p.src; img.classList.toggle('flip', !!more.flip); laid = ''; img.hidden = air.hidden = false; stage.classList.add('room'); if (!who) seat(args.who || null); moor(args.ship); return true; }, () => { if (mine !== turn) return true; off(); return false; });
     },
     hide() { turn++; off(); },
-    look(id) { on = id; const w = args.faces?.[id]; if (w && name && !img.hidden) seat(w); else if (w) args.who = w; },
+    look(id) { on = id; if (args.ships?.includes(id)) { args.ship = id; if (name && !img.hidden) moor(id); } const w = args.faces?.[id]; if (w && name && !img.hidden) seat(w); else if (w) args.who = w; },
     draw(t, still) {
       const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || img.hidden) return; if (still) t = 6; const ratio = Math.min(devicePixelRatio || 1, 1.6), W = Math.round(w * ratio), H = Math.round(h * ratio); if (air.width !== W || air.height !== H) { air.width = W; air.height = H; }
-      const [k, x0, y0] = view(w, h), high = spec.high || 512, now = [k, x0, y0].join(); if (now !== laid) { laid = now; const box = (el, x, y, a, b) => { el.style.cssText = `left:${(x - x0) * k}px;top:${(y - y0) * k}px;width:${a * k}px;height:${b * k}px`; }; box(img, 0, 0, WIDE, high); if (stage.classList.contains('guest')) box(front, spec.guest[0], spec.guest[1], spec.guest[2], spec.guest[2]); }
+      const [k, x0, y0] = view(w, h), high = spec.high || 512, now = [k, x0, y0].join(); if (now !== laid) { laid = now; const box = (el, x, y, a, b) => { el.style.cssText = `left:${(x - x0) * k}px;top:${(y - y0) * k}px;width:${a * k}px;height:${b * k}px`; }; box(img, 0, 0, WIDE, high); if (moored) box(front, spec.ship[0] - spec.ship[2] / 2, spec.ship[1] - spec.ship[2] / 2, spec.ship[2], spec.ship[2]); else if (stage.classList.contains('guest')) box(front, spec.guest[0], spec.guest[1], spec.guest[2], spec.guest[2]); }
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(k * ratio, 0, 0, k * ratio, -x0 * k * ratio, -y0 * k * ratio);
       if (spec.small && args.seed) { const r = hashText('table' + args.seed); spec.small.forEach(([x, y, tall], i) => { const m = i !== r % 4 && model(`small${(r + i * 2) % 5}`); if (m) stand(m, x, y, tall, t, i + 2); }); }
+      if (moored && afloat && spec.ropes) { const [a, b, z] = spec.ship; for (const [w, col] of [[4.5, '#2b2320'], [2.4, '#a98c66']]) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; spec.ropes.forEach(([x, y], i) => { c.beginPath(); c.moveTo(x, y); c.lineTo(a + (i ? 1 : -1) * z * .12, b - z * .1); c.stroke(); }); } }
       if (spec.front && stage.classList.contains('guest')) spec.front.forEach(cover);
       let shine = null; if (clay_ && spec.seat?.[clay_.kind]) { const m = model(clay_.files[pose % clay_.files.length]), [x, y, tall] = spec.seat[clay_.kind]; if (m) { const wide = stand(m, x, y, clay_.kind === 'human' ? tall * m.naturalHeight / 600 : tall, t); // a tall hat adds to a person's height
         if (clay_.kind === 'human' && spec.behind) cover(spec.behind); if (clay_.kind === 'telly') shine = [x - wide * .06, y - tall * .52, tall * .55]; } }
