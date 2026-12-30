@@ -1,0 +1,4 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { iconFor } from '../js/icons.mjs';
+test('each choice gets the picture its words suggest', () => {
+  for (const [label, note, icon] of [['Market', 'Buy and sell', 'crate'], ['Shipyard', 'Repairs, gear, ships, crew', 'spanner'], ['Books and music: 97 profit each', 'To Peace Offering', 'crate'], ['Overcoat', 'gas giant, 4 days', 'world'], ['Mitten Harbour', 'On the ground, mining station, 5 days', 'station'], ['Star map', 'Choose another star', 'map'], ['Fly to…', 'Places in Sol', 'ship'], ['Back', '', 'back'], ['Back a page', 'Hear the last part again', 'back'], ['Read the footnote', 'It is true, and no help', 'book'], ['Fire', '', 'guns'], ['Dodge and cool', '', 'run'], ['Fill up with fuel', '90 marks', 'fuel'], ['Keepsakes', '', 'crate'], ['How to play', '', 'what'], ['Take the sapling', '', 'lamp']]) assert.equal(iconFor({ label, note }), icon, label);
+});

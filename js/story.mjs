@@ -21,7 +21,7 @@ export const SCENES = [
     ['you', 'It had not. It has not struck anybody. There are eleven thousand engineers in the Mooring League, and every one of them has privately assumed that it was another department.'],
     ['ottoline', '"Each lamp was lit from another lamp, and that one from another. Go back far enough and you come to the first. We called it the Far Lantern. The rest all lean on it, the way a choir leans on the one woman who can actually sing."'],
     ['ottoline', '"I used to take the supplies out there. Then there was a quarrel, forty years ago, and I stopped. The chart was cut up, and the lens and the oil were shared out, so that nobody could go back without asking three sets of people nicely. It has worked very well."'],
-    ['you', 'She turns her cup round three times without drinking from it. In fairness, this is how most people deal with the tea.'],
+    ['you', (f, mended) => `She turns her cup round three times without drinking from it. ${mended ? 'The tea is excellent now, thanks to you, but forty years is a long time to unlearn.' : 'In fairness, this is how most people deal with the tea.'}`],
     ['ottoline', '"If the small lamps are failing, something is wrong out there. Go and look at the dark one, at Candle End, by Barnard\'s Star. Then we shall know if I am a silly old woman. I should like it very much if I were."']] },
   { id: 'dark', footnote: [0, "Barnard's Star crosses the sky of Earth faster than any other star. It covers the width of a full moon in about a hundred and seventy-five years. Among stars, this is considered pushy."], title: 'Candle End', at: ["Barnard's Star", 'Candle End'], goal: "Look at the dark lamp at Candle End, Barnard's Star.", pages: [
     ['you', 'The great lamp of Candle End is out. The people have hung up bicycle lights, all along the rails. Nobody on Candle End has ever owned a bicycle, there being nowhere to go on one, but it turns out that a great many had bought the light, just in case.'],
@@ -91,7 +91,7 @@ export const SCENES = [
     ['ottoline', '"Wilhelmina. Mina. My little sister. We built the road between us. I carried, and she kept the flame. I wanted to tell everybody. She said that they would only fight over it. We were both perfectly right, and there is no getting over that."'],
     ['ottoline', '"So I threw it. I told her that if she loved the lamp so much, she could stay with it. And she DID. That is what she is like. You could say a thing to Mina, in the heat of the moment, and she would go and do it at you for forty years."'],
     ['ottoline', '"I never wrote. To begin with I was angry. Then I was ashamed. Then it was her birthday, and I had left it too late for the post. And after that, you know, it was forty years. It goes by in no time, if you don\'t look at it."'],
-    ['you', 'In the kitchen the kettle has boiled dry, and is starting to smell. It will still make better tea than usual. Neither of you gets up.']],
+    ['you', (f, mended) => `In the kitchen the kettle has boiled dry, and is starting to smell. ${mended ? 'Before you mended the pipe, this would have improved the tea.' : 'It will still make better tea than usual.'} Neither of you gets up.`]],
     ask: 'What will you say to her?', options: [
       { id: 'aunt', label: 'Come with us', note: 'Tell her yourself', say: ['ottoline', '"I am seventy-nine," she says. "I have a hip. I have a library book." She looks out at the Wren. "I should need my good coat." She has it on in under a minute. Her bag is behind the door. From the dust on it, it has been packed for about thirty-nine years.'] },
       { id: 'note', label: 'Write to her now', note: 'We will carry the letter', say: ['ottoline', 'She writes four pages, and tears them up. She writes one line, and looks at it as if it had been rude to her. Then she folds it very small. "I would only cry on the lens," she says, "and that woman has a sign up. Go on. Before I put in a comma."'] }] },
@@ -137,12 +137,13 @@ export const REWARD = 5000;
 
 export const begin = () => ({ step: 0, flags: {}, end: null });
 export const current = g => g.story.end ? null : SCENES[g.story.step];
+export const title = (g, s) => s.id === 'kettle' && g.locals?.tea === 1 ? 'Much better tea' : s.title;
 export function place(s) { return s.far ? farPlace() : s.at ? stop(...s.at) : null; }
 export const missing = (g, s) => Object.entries(s.need || {}).some(([k, n]) => held(g, k) < n);
 export function here(g) { // is the next scene waiting where you are?
   const s = current(g); if (!s) return null; if (s.ready && !s.ready(g)) return null; const p = place(s); if (p ? p.sys !== g.sys || p.at !== g.at || (p.land && !g.landed) : !R.docked(g)) return null; return s;
 }
-const line = (g, [who, t]) => ({ who, text: typeof t === 'function' ? t(g.story.flags) : t });
+const line = (g, [who, t]) => ({ who, text: typeof t === 'function' ? t(g.story.flags, g.locals?.tea === 1) : t });
 export const pages = (g, s) => s.pages.map(p => line(g, p));
 export const options = (g, s) => (s.options || []).filter(o => !o.can || o.can(g));
 // Finish a scene. Returns the pages that follow the choice. Everything is settled at once, so a scene can be left at any point after this.

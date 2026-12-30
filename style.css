@@ -1,30 +1,37 @@
-@font-face{font-family:Lexend;src:url(assets/Lexend.woff2);font-weight:100 900}
+@font-face{font-family:Caprasimo;src:url(assets/Caprasimo.ttf)}
+@font-face{font-family:"Atkinson Next";src:url(assets/AtkinsonNext.ttf)}@font-face{font-family:"Atkinson Next";src:url(assets/AtkinsonNext-Bold.ttf);font-weight:700}
 *{box-sizing:border-box;margin:0}
-:root{--deep:#07191f;--panel:#12323a;--line:#2f5c63;--text:#f7ecd4;--dim:#bcd3cf;--lamp:#ffc766;--mark:#ffcf3f}
+:root{--deep:#07191f;--plate:#15404a;--plate-low:#0f313a;--edge:#b98f45;--lip:#5d4520;--glass:#0a2129;--text:#fbf1da;--dim:#c3d8d3;--lamp:#ffc766;--mark:#ffcf3f}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{background:var(--deep);color:var(--text);font:clamp(13px,2.1vh,21px)/1.35 Lexend,system-ui,sans-serif}
+body{background:var(--deep);color:var(--text);font:clamp(14px,2.2vh,22px)/1.35 "Atkinson Next",system-ui,sans-serif}
 #game{height:100dvh;padding:1.2vh 16px;display:flex;flex-direction:column;gap:1vh}
 header{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 18px}
-h1{font-size:1.65em;font-weight:600;line-height:1.2;color:var(--lamp)}
+h1{font:400 1.9em/1.15 Caprasimo,Georgia,serif;color:var(--lamp)}
 #place{color:var(--dim)}
-#gauges{display:flex;flex-wrap:wrap;gap:0 20px;margin-left:auto}
-#gauges div{display:flex;gap:6px}#gauges dt{color:var(--dim)}#gauges dd{font-weight:600}
+#gauges{display:flex;flex-wrap:wrap;gap:0 22px;margin-left:auto}
+#gauges div{display:flex;gap:6px}#gauges dt{color:var(--dim)}#gauges dd{font-weight:700;font-variant-numeric:tabular-nums}
 #stage{position:relative;flex:1;min-height:90px;overflow:hidden;border-radius:12px}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
-#tag{position:absolute;transform:translateX(-50%);background:#07191fdd;color:var(--text);padding:.1em .6em;border-radius:6px;font-weight:600;white-space:nowrap}
-#text{font-size:1.14em;max-width:80em;min-height:2.7em}
-#menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-#menu button{font:inherit;color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:.5em .8em;text-align:left;cursor:pointer;min-height:3.7em}
-#menu b{display:block;font-size:1.1em;line-height:1.25;font-weight:600}
-#menu span{display:block;color:var(--dim);font-size:.92em}
-#menu button.sel{background:var(--mark);border-color:#fff;color:#07191f;outline:3px solid #07191f;outline-offset:-6px}
+#tag{position:absolute;transform:translateX(-50%);background:#07191fdd;color:var(--text);padding:.1em .6em;border-radius:6px;font-weight:700;white-space:nowrap}
+#text{font-size:1.16em;max-width:68em;min-height:2.7em;text-wrap:pretty}
+/* Each choice is a lantern: an enamel plate with a brass edge and a round glass. The chosen one is lit. */
+#menu{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px;padding-bottom:4px}
+#menu button{display:grid;grid-template-columns:auto 1fr;column-gap:.7em;align-content:center;align-items:center;font:inherit;color:var(--text);background:linear-gradient(var(--plate),var(--plate-low));border:2px solid var(--edge);border-radius:14px;box-shadow:0 4px 0 var(--lip);padding:.45em .8em .45em .55em;text-align:left;cursor:pointer;min-height:3.7em}
+#menu b{font-size:1.16em;line-height:1.18;font-weight:700;align-self:center}
+#menu span{grid-column:2;color:var(--dim);font-size:.95em;line-height:1.22}
+.lens{grid-row:1/3;display:grid;place-items:center;width:2.5em;height:2.5em;border-radius:50%;background:var(--glass);border:2px solid var(--edge);color:var(--lamp)}
+#menu button:not(:has(span)) .lens{grid-row:1}
+.lens svg{width:1.55em;height:1.55em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#menu button.sel{background:var(--mark);border-color:#fff;color:#07191f;box-shadow:0 4px 0 #fff,0 0 26px 3px color-mix(in srgb,var(--mark) 60%,transparent)}
 #menu button.sel span{color:#07191f}
+#menu button.sel .lens{background:#fffdf2;border-color:#07191f;color:#07191f}
+#menu button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lip)}
 #game.braked #menu button.sel{background:#fff}
-#help{color:var(--dim);font-size:.88em;min-height:1.3em}
+#help{color:var(--dim);font-size:.9em;min-height:1.3em}
 #game[data-mark=cyan]{--mark:#5ff0ff}#game[data-mark=white]{--mark:#fff}#game[data-mark=pink]{--mark:#ff9ed2}
-#game.contrast{--deep:#000;--panel:#000;--line:#fff;--dim:#fff;background:#000}
+#game.contrast{--deep:#000;--plate:#000;--plate-low:#000;--glass:#000;--edge:#fff;--lip:#000;--dim:#fff;--lamp:#fff;background:#000}
 #game.large{font-size:1.18em}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){#menu{grid-template-columns:repeat(2,1fr);gap:7px}#menu button{padding:.4em .6em;min-height:3.2em}#gauges{margin-left:0;gap:0 14px;font-size:.92em}h1{font-size:1.35em}#text{font-size:1.02em}}
-@media(max-height:480px){#text{min-height:1.4em}#menu button{min-height:2.6em;padding:.25em .7em}#menu span{font-size:.85em}}
+@media(max-width:760px){#menu{grid-template-columns:repeat(2,1fr);gap:9px 7px}#menu button{padding:.35em .5em .35em .4em;min-height:3.2em;column-gap:.45em;border-radius:12px}#menu button .lens{grid-row:1}#menu span{grid-column:1/-1;padding-left:.15em}#menu b{font-size:1.08em}.lens{width:1.75em;height:1.75em;border-width:1.5px}.lens svg{width:1.2em;height:1.2em}#gauges{margin-left:0;gap:0 14px;font-size:.94em}h1{font-size:1.55em}#text{font-size:1.06em}}
+@media(max-height:480px){#text{min-height:1.4em}#menu{gap:8px}#menu button{min-height:2.6em;padding:.2em .6em .2em .4em}#menu span{font-size:.88em}.lens{width:1.8em;height:1.8em}.lens svg{width:1.2em;height:1.2em}}
