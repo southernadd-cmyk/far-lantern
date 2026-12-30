@@ -1,0 +1,9 @@
+5 space ships, by Viktor Hahn ("Unnamed" on OpenGameArt)
+https://opengameart.org/content/5-space-ships
+
+The author's notice: "This work, made by Viktor Hahn (Viktor.Hahn@web.de), is licensed under the
+Creative Commons Attribution-ShareAlike 3.0 Unported License. http://creativecommons.org/licenses/by-sa/3.0/"
+
+Changed for Far Lantern: converted from Blender files, resized, turned round and centred,
+and the pictures made smaller and saved as WebP. The files in this folder carry the same licence:
+https://creativecommons.org/licenses/by-sa/3.0/

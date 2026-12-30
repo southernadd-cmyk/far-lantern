@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Far Lantern: an untimed space trading game for one or two switches</title>
+<meta name="description" content="Trade between the stars in a galaxy of billions of systems. For one or two switches, with speech and no time limits.">
+<meta name="theme-color" content="#07191f"><meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <header><h1 id="title"></h1><p id="place"></p><dl id="gauges" hidden></dl></header>
+  <section id="stage"><canvas id="view" aria-hidden="true"></canvas><span id="tag" aria-hidden="true" hidden></span></section>
+  <p id="text"></p>
+  <nav id="menu" aria-label="Choices"></nav>
+  <p id="help" aria-hidden="true"></p>
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+</main>
+<script src="js/scan-core.js"></script><script src="js/speech.js"></script><script src="js/store.js"></script><script src="js/hub.js"></script>
+<script type="module" src="js/game.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+All by Quaternius, https://quaternius.com/ . CC0 1.0 (public domain), as stated on each pack's page. Credit is not required, but is given with thanks.
+people.bin: Ultimate Modular Women Pack (https://quaternius.com/packs/ultimatemodularwomen.html) and Ultimate Modular Men Pack (https://quaternius.com/packs/ultimatemodularcharacters.html).
+visitors.bin: Ultimate Space Kit (https://quaternius.com/packs/ultimatespacekit.html), from the copy at https://opengameart.org/content/ultimate-space-kit-by-quaternius .
+Changed for this game: posed, split into parts, recoloured and packed small by tools/build_people.py and tools/build_places.py.

@@ -1,0 +1,30 @@
+@font-face{font-family:Lexend;src:url(assets/Lexend.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+:root{--deep:#07191f;--panel:#12323a;--line:#2f5c63;--text:#f7ecd4;--dim:#bcd3cf;--lamp:#ffc766;--mark:#ffcf3f}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--deep);color:var(--text);font:clamp(13px,2.1vh,21px)/1.35 Lexend,system-ui,sans-serif}
+#game{height:100dvh;padding:1.2vh 16px;display:flex;flex-direction:column;gap:1vh}
+header{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 18px}
+h1{font-size:1.65em;font-weight:600;line-height:1.2;color:var(--lamp)}
+#place{color:var(--dim)}
+#gauges{display:flex;flex-wrap:wrap;gap:0 20px;margin-left:auto}
+#gauges div{display:flex;gap:6px}#gauges dt{color:var(--dim)}#gauges dd{font-weight:600}
+#stage{position:relative;flex:1;min-height:90px;overflow:hidden;border-radius:12px}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tag{position:absolute;transform:translateX(-50%);background:#07191fdd;color:var(--text);padding:.1em .6em;border-radius:6px;font-weight:600;white-space:nowrap}
+#text{font-size:1.14em;max-width:80em;min-height:2.7em}
+#menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#menu button{font:inherit;color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:.5em .8em;text-align:left;cursor:pointer;min-height:3.7em}
+#menu b{display:block;font-size:1.1em;line-height:1.25;font-weight:600}
+#menu span{display:block;color:var(--dim);font-size:.92em}
+#menu button.sel{background:var(--mark);border-color:#fff;color:#07191f;outline:3px solid #07191f;outline-offset:-6px}
+#menu button.sel span{color:#07191f}
+#game.braked #menu button.sel{background:#fff}
+#help{color:var(--dim);font-size:.88em;min-height:1.3em}
+#game[data-mark=cyan]{--mark:#5ff0ff}#game[data-mark=white]{--mark:#fff}#game[data-mark=pink]{--mark:#ff9ed2}
+#game.contrast{--deep:#000;--panel:#000;--line:#fff;--dim:#fff;background:#000}
+#game.large{font-size:1.18em}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){#menu{grid-template-columns:repeat(2,1fr);gap:7px}#menu button{padding:.4em .6em;min-height:3.2em}#gauges{margin-left:0;gap:0 14px;font-size:.92em}h1{font-size:1.35em}#text{font-size:1.02em}}
+@media(max-height:480px){#text{min-height:1.4em}#menu button{min-height:2.6em;padding:.25em .7em}#menu span{font-size:.85em}}

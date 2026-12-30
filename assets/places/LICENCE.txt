@@ -1,0 +1,4 @@
+places.bin holds models from two packs, both CC0 1.0 (public domain):
+Ultimate Space Kit by Quaternius, https://quaternius.com/packs/ultimatespacekit.html (from https://opengameart.org/content/ultimate-space-kit-by-quaternius).
+Space Station Kit (1.0) by Kenney, https://kenney.nl/assets/space-station-kit . The names of these begin with s-.
+Changed for this game: recoloured and packed small by tools/build_places.py.

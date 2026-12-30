@@ -1,0 +1,20 @@
+// How the people in the special jobs look: head, body, hair, then any extras (glasses, top, straw, cocked, scarf, badge) and s for their size.
+const GREY = '#cfcac2', ASH = '#8f8a86', BLACK = '#1d1a1c', BROWN = '#6b3f26', RED = '#a4552b', FAIR = '#c9a25a';
+export const LOOKS = {
+  'Hetty Dorn': ['wCasual', 'wCasual', ASH, { straw: 1 }], 'Barnaby Loft': ['mCasual_Hoodie', 'mCasual_Hoodie', BROWN], 'Matron Sill': ['wFormal', 'wSuit', GREY, { glasses: 1, badge: 1 }], 'Jory Flint': ['mWorker', 'mWorker', BLACK],
+  'Augusta Penn': ['wFormal', 'wFormal', ASH, { glasses: 1 }], 'Sol Winkle': ['mFarmer', 'mFarmer', RED], 'Commodore Finch': ['mSuit', 'mSuit', GREY, { cocked: 1, badge: 1 }], 'Perpetua Rudge': ['wSuit', 'wAdventurer', RED, { scarf: '#c79a4b' }],
+  'Ember Tallis': ['wSciFi', 'wCasual', BLACK, { scarf: '#b4532f' }], 'Hobday Crewe': ['mFarmer', 'mFarmer', GREY, { glasses: 1 }], 'Old Fenn': ['mBeach', 'mCasual_Hoodie', GREY, { scarf: '#5f9aa8' }], 'Rowan Medlar': ['mCasual_2', 'mFarmer', ASH, { straw: 1 }],
+  'Posy Gander': ['wCasual', 'wFormal', FAIR, { straw: 1 }], 'Clementine Fuss': ['wFormal', 'wCasual', RED], 'Gus Tinder': ['mCasual_2', 'mWorker', BROWN, { top: 1 }], 'Lord Quillon': ['mSuit', 'mSuit', GREY, { top: 1, badge: 1 }],
+  'Iris Pellow': ['wSciFi', 'wSuit', BLACK, { glasses: 1 }], 'Mabel Tring': ['wWorker', 'wWorker', BROWN], 'Tobias Wren': ['mSuit', 'mSuit', ASH, { badge: 1 }], 'Agnes Thrupp': ['wFormal', 'wAdventurer', GREY, { straw: 1 }],
+  'Una Clay': ['wFormal', 'wCasual', GREY, { scarf: '#5f9aa8' }], 'Percy Damp': ['mSuit', 'mAdventurer', FAIR, { scarf: '#c7b48f' }], 'Nettie Darnell': ['wFormal', 'wWorker', BROWN, { glasses: 1 }], 'Corin Leek': ['mCasual_2', 'mSuit', RED],
+  'Prudence Early': ['wSuit', 'wSuit', FAIR, { glasses: 1 }], 'Rufus Prior': ['mSuit', 'mSuit', BROWN, { glasses: 1, scarf: '#7a3550' }], 'Isolde Marl': ['wCasual', 'wAdventurer', BLACK], 'Barley Nock': ['mCasual_Hoodie', 'mCasual_2', FAIR, { scarf: '#c79a4b' }],
+  'Dr Ulla Frost': ['wSuit', 'wSciFi', GREY], 'Coral Bask': ['wCasual', 'wCasual', FAIR, { straw: 1 }], 'Mister Shush': ['mSuit', 'mBeach', BLACK, { glasses: 1, straw: 1 }], 'Wilf Cinder': ['mWorker', 'mWorker', RED],
+  'Nanny Cobb': ['wFormal', 'wMedieval', GREY], 'Mortimer Slab': ['mWorker', 'mFarmer', BLACK, { glasses: 1 }], 'Gideon Ash': ['mCasual_2', 'mAdventurer', ASH, { scarf: '#c7b48f' }], 'Sergeant Bly': ['mSuit', 'mAdventurer', BROWN, { cocked: 1, badge: 1 }],
+  'Pip Sorrel': ['mCasual_2', 'mCasual_Hoodie', RED, { s: .74 }], 'Dizzy Marlowe': ['mPunk', 'mWorker', RED], 'Constance Peg': ['wSuit', 'wWorker', BROWN, { glasses: 1 }], 'Lavinia Rapp': ['wFormal', 'wFormal', BLACK, { scarf: '#b4532f' }],
+  'Dorcas Snell': ['wCasual', 'wAdventurer', ASH, { straw: 1 }], 'Lottie Glare': ['wWorker', 'wWorker', FAIR], 'Aurelia Vane': ['wFormal', 'wFormal', FAIR, { badge: 1 }], 'Thaddeus Rick': ['mFarmer', 'mFarmer', ASH, { scarf: '#b4532f' }],
+  'Marigold Stook': ['wCasual', 'wCasual', FAIR, { straw: 1 }], 'Maestro Bellini': ['mBeach', 'mSuit', GREY, { glasses: 1 }], 'Dr Hale Tempest': ['wSciFi', 'wSciFi', ASH, { glasses: 1 }], 'Peregrine Zest': ['mSuit', 'mSuit', FAIR], 'Nurse Amberley': ['wSuit', 'wCasual', BLACK, { badge: 1 }],
+  'Beatrix Crumb': ['wSuit', 'wAdventurer', BROWN], 'Horatio Squash': ['mSuit', 'mFarmer', ASH, { straw: 1 }], 'Winifred Label': ['wSciFi', 'wSuit', RED, { glasses: 1, badge: 1 }], 'Edmund Flagg': ['mCasual_2', 'mSuit', BLACK, { straw: 1, badge: 1 }],
+  'Hester Quill': ['wSuit', 'wFormal', ASH, { glasses: 1 }], 'Ambrose Cogg': ['mSuit', 'mSuit', GREY, { glasses: 1, top: 1 }], 'Big Tam Horner': ['mCasual_2', 'mFarmer', RED, { s: 1.16, skin: '#d9a07c' }], 'Ma Horner': ['wFormal', 'wAdventurer', RED, { s: 1.24, skin: '#d9a07c' }],
+  'Queenie Marsh': ['wFormal', 'wCasual', BROWN], 'Archie Glint': ['mWorker', 'mAdventurer', BROWN, { glasses: 1 }], 'Lucan Reed': ['mCasual_2', 'mCasual_2', BLACK, { s: .92 }], 'Bosun Oakes': ['mSuit', 'mAdventurer', GREY, { cocked: 1, scarf: '#5f9aa8' }],
+  'Philippa Vast': ['wSuit', 'wMedieval', GREY], 'Constant Wick': ['wFormal', 'wMedieval', ASH, { scarf: '#c79a4b' }],
+};

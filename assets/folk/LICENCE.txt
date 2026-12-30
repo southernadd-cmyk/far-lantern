@@ -1,0 +1,4 @@
+Frog folk: CrypToadz by Gremplin, https://www.cryptoadz.io/ . CC0: Gremplin has waived all copyright. Pictures from https://github.com/wattsyart/cryptoadz-chained (CC0 1.0), by way of The Swamp Gate.
+TV-heads' screens: Blitmap original artwork. CC0 (public domain), by way of Headswap. Blitmap is a trademark of Sup Inc.
+This game is not made by, endorsed by or connected to either project. CC0 does not cover trade marks.
+The pictures are packed in js/folk-art.mjs by tools/build_folk.py.
