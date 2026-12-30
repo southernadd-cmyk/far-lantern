@@ -50,29 +50,28 @@ export const starOf = s => ({ O: 'blue', B: 'blue', A: 'white', F: 'white', D: '
 const PORTS = { garden: ['town-hill', 'town-ocean', 'town-light', 'town-castles'], ocean: ['town-reef', 'town-light', 'town-ocean', 'town-rocks', 'town-hill'], desert: ['town-yellow', 'town-desert', 'town-rocks', 'town-red'], rock: ['town-street', 'town-towers', 'town-works', 'town-pipes', 'town-grey', 'town-moor', 'town-moons', 'town-desert', 'town-rocks', 'town-candy', 'town-red'], ice: ['town-pipes', 'town-pools', 'town-moons', 'town-rocks', 'town-hill', 'town-candy'] };
 // The places with names of their own are dealt their pictures by hand, so that neighbours never look alike.
 const SET = Object.fromEntries(Object.entries({
-  'town-candy': ["Mustn't Grumble","Curtsey"],
-  'town-castles': ["Cracker Cross","High Noon"],
-  'town-grey': ["Paper Hats","Cave Canem"],
-  'town-desert': ["You Are Here","Guided Tour"],
-  'town-hill': ["Garden Fence","Fish Friday"],
-  'town-light': ["Core and Pip","Walnut Shore"],
-  'town-moons': ["Cushion Town","Found You"],
-  'town-moor': ["Cupped Hands","Toast Rack"],
-  'town-pipes': ["Pennyweight","Windbreak"],
-  'town-pools': ["Peace Offering","Number One"],
-  'town-ocean': ["Keel Common","Safe Harbour"],
-  'town-red': ["Doorstep","Hay Bales"],
-  'town-rocks': ["Saltmarsh Field","Greasepaint"],
-  'town-street': ["Instruction Manual","Building Blocks"],
-  'town-towers': ["Hatpin","Proof"],
-  'town-works': ["Tumbledown","Scorch Marks"],
-  'town-yellow': ["Blindfold Yard","Powder Flats"],
-  'town-reef': ["Inkpot Lane","Drizzle"],
+  'town-candy': ["Mustn't Grumble"],
+  'town-castles': ["Cracker Cross"],
+  'town-grey': ["Paper Hats"],
+  'town-desert': ["You Are Here"],
+  'town-hill': ["Garden Fence"],
+  'town-light': ["Core and Pip"],
+  'town-moons': ["Cushion Town"],
+  'town-moor': ["Cupped Hands"],
+  'town-pipes': ["Windbreak"],
+  'town-pools': ["Peace Offering"],
+  'town-ocean': ["Keel Common"],
+  'town-red': ["Doorstep"],
+  'town-street': ["Instruction Manual"],
+  'town-towers': ["Hatpin"],
+  'town-works': ["Tumbledown"],
+  'town-yellow': ["Blindfold Yard"],
+  'town-reef': ["Inkpot Lane"],
   'land-rock': ["Inkwell"],
   'station-legs': ["Slipper Row"],
-  'land-ocean': ["Mitten Harbour","Sensible Shoes"],
-  'land-garden': ["Long Table","Steady On"],
-  'land-desert': ["Boot Scraper","Ticket Hall"],
+  'land-ocean': ["Sensible Shoes"],
+  'land-garden': ["Long Table"],
+  'land-desert': ["Ticket Hall"],
   'land-ice': ["Patch and Darn"],
   'grey': ["No Rush"],
   'telescope': ["Borrowed Sugar","Drawn Blinds"],
@@ -81,7 +80,10 @@ const SET = Object.fromEntries(Object.entries({
   'castle': ["Sandwich Bench"],
   'island': ["Napkin"]
 }).flatMap(([k, l]) => l.map(n => [n, k])));
-export function portPic(system, at, st, body) {
+// A few towns have more than one picture, and show the next one each time you come back.
+export const TURNS = { 'Cave Canem': [1, 2, 3].map(n => `town-dog-${n}`), 'High Noon': [1, 2, 3, 4, 5].map(n => `town-noon-${n}`), 'Number One': [1, 2, 3, 4].map(n => `town-one-${n}`), 'Scorch Marks': [1, 2, 3, 4].map(n => `town-scorch-${n}`), 'Powder Flats': [1, 2, 3, 4, 5, 6].map(n => `town-grove-${n}`), 'Toast Rack': [1, 2, 3, 4, 5, 6].map(n => `town-toast-${n}`), 'Guided Tour': [1, 2, 3, 4, 5].map(n => `town-stall-${n}`), 'Boot Scraper': [1, 2, 3, 4, 5, 6, 7, 8].map(n => `town-mud-${n}`), 'Walnut Shore': [1, 2, 3, 4, 5, 6, 7, 8].map(n => `town-orchard-${n}`), Greasepaint: [1, 2, 3, 4, 5].map(n => `town-pigment-${n}`), Pennyweight: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `town-seafarm-${n}`), 'Safe Harbour': [1, 2, 3, 4].map(n => `town-boatyard-${n}`), Curtsey: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `town-cottage-${n}`), 'Building Blocks': [1, 2, 3, 4, 5, 6, 7].map(n => `town-brick-${n}`), Drizzle: [1, 2, 3, 4, 5, 6, 7].map(n => `town-coats-${n}`), 'Mitten Harbour': ['town-gloves'], 'Fish Friday': [1, 2, 3, 4, 5, 6, 7].map(n => `town-barn-${n}`), 'Found You': [1, 2, 3, 4, 5].map(n => `town-library-${n}`), Proof: [1, 2, 3, 4, 5].map(n => `town-hall-${n}`), 'Saltmarsh Field': ['town-geese', 'town-geese-2', 'town-geese-3'], 'Hay Bales': ['town-bales', 'town-bales-2', 'town-bales-3', 'town-bales-4'], 'Steady On': ['town-cafe', 'town-cafe-2'] };
+export function portPic(system, at, st, body, visit = 0) {
+  const turn = st.ground && TURNS[st.name]; if (turn) return { name: turn[visit % turn.length], flip: false };
   const n = hashText('port' + system) + at, flip = hashText('way' + st.name) % 2 === 1, type = body?.type || 'rock';
   const own = SET[st.name]; if (own && st.ground) return own.startsWith('land-') ? { name: own, station: 'reef', flip } : { name: own, flip };
   if (st.ground) return type === 'gas' || type === 'lava' || n % 4 === 1 ? { name: 'station-legs', flip } : n % 4 !== 3 ? { name: PORTS[type][(n >>> 2) % PORTS[type].length], flip } : { name: `land-${type}`, station: 'reef', flip };

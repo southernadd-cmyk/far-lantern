@@ -22,33 +22,156 @@ export const ROOMS = {
   ...Object.fromEntries(WORLDS.map(k => [`space-${k}`, { pic: `sky-${k}`, fy: .18, place: 'space', how: 'hover', lights: [[190, 160, 230, '#bfe0ea']], dust: ['#e6eef0', 18] }])),
   'land-bushes': { fy: .62, place: 'land', how: 'park', lights: [[330, 122, 130, LAMP]], dust: ['#f0e2c4', 18] },
   'land-volcano': { fy: .5, place: 'land', how: 'park', lights: [[250, 170, 90, FIRE], [510, 190, 90, FIRE]], dust: ['#f0d2c4', 18] },
-  'town-hill': { fy: .42, ship: [560, 332, 150], how: 'park', lights: [[390, 230, 190, LAMP]], dust: ['#f0e2c4', 16] },
-  'town-rocks': { fy: .62, ship: [560, 372, 165], how: 'park', lights: [[400, 270, 170, LAMP]], dust: ['#f0e2c4', 16] },
-  'town-castles': { fy: .62, ship: [625, 372, 150], how: 'park', lights: [[390, 270, 210, LAMP]], dust: ['#f0d2c4', 16] },
-  'town-candy': { fy: .62, ship: [330, 376, 150], how: 'park', lights: [[390, 280, 200, LAMP]], dust: ['#f0d2c4', 16] },
-  'town-red': { fy: .6, ship: [400, 372, 150], how: 'park', lights: [[400, 230, 200, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-hill': { fy: .42, ship: [560, 292, 355], how: 'park', lights: [[390, 230, 190, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-rocks': { fy: .62, ship: [560, 338, 355], how: 'park', lights: [[400, 270, 170, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-castles': { fy: .62, ship: [625, 335, 355], how: 'park', lights: [[390, 270, 210, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-candy': { fy: .62, ship: [330, 339, 355], how: 'park', lights: [[390, 280, 200, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-red': { fy: .6, ship: [400, 335, 355], how: 'park', lights: [[400, 230, 200, LAMP]], dust: ['#f0e2c4', 16] },
   'land-pink': { fy: .6, place: 'land', how: 'park', lights: [[370, 215, 130, COLD]], dust: ['#f0d2c4', 18] },
-  'town-light': { fy: .5, ship: [360, 340, 150], how: 'park', lights: [[590, 215, 150, LAMP], [215, 235, 110, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-light': { fy: .5, ship: [360, 303, 355], how: 'park', lights: [[590, 215, 150, LAMP], [215, 235, 110, LAMP]], dust: ['#f0e2c4', 16] },
   'orbit-green': { fy: .3, sail: true, lights: [], dust: ['#e6eef0', 10] },
-  'town-moons': { fy: .85, ship: [395, 440, 135], how: 'park', lights: [[385, 270, 170, COLD]], dust: ['#f0d2c4', 16] },
+  'town-moons': { fy: .85, ship: [395, 403, 334], how: 'park', lights: [[385, 270, 170, COLD]], dust: ['#f0d2c4', 16] },
   'land-pebbles': { fy: .7, place: 'land', how: 'park', lights: [[480, 115, 120, LAMP]], dust: ['#f0d2c4', 18] },
   'land-mushrooms': { fy: .62, place: 'land', how: 'park', lights: [[380, 200, 140, COLD]], dust: ['#f0e2c4', 18] },
-  'town-reef': { fy: .7, ship: [330, 395, 145], how: 'park', lights: [[446, 255, 90, FIRE], [320, 205, 120, COLD]], dust: ['#f0d2c4', 16] },
-  'town-yellow': { fy: .85, ship: [400, 445, 140], how: 'park', lights: [[368, 215, 150, LAMP]], dust: ['#f0e2c4', 16] },
-  'town-pools': { fy: .72, ship: [350, 400, 145], how: 'park', lights: [[395, 205, 140, COLD], [580, 200, 110, LAMP]], dust: ['#f0d2c4', 16] },
-  'town-street': { fy: .62, ship: [395, 388, 150], how: 'park', lights: [[330, 330, 130, LAMP], [520, 320, 120, LAMP]], dust: ['#f0d2c4', 16] },
-  'town-towers': { fy: .34, ship: [425, 318, 140], how: 'park', lights: [[410, 220, 170, LAMP]], dust: ['#f0d2c4', 16] },
-  'town-works': { fy: .72, ship: [560, 402, 140], how: 'park', lights: [[330, 385, 120, LAMP], [480, 380, 120, LAMP]], dust: ['#f0d2c4', 16] },
-  'town-pipes': { fy: .76, ship: [560, 410, 140], how: 'park', lights: [[375, 370, 130, LAMP], [620, 400, 100, LAMP]], dust: ['#f0d2c4', 16] },
-  'town-grey': { fy: .42, ship: [440, 330, 140], how: 'park', lights: [[340, 150, 190, LAMP]], dust: ['#f0e2c4', 16] },
-  'town-moor': { fy: .5, ship: [330, 350, 140], how: 'park', lights: [[320, 270, 170, LAMP]], dust: ['#e6eef0', 16] },
+  'town-reef': { fy: .7, ship: [330, 357, 355], how: 'park', lights: [[446, 255, 90, FIRE], [320, 205, 120, COLD]], dust: ['#f0d2c4', 16] },
+  'town-yellow': { fy: .85, ship: [400, 400, 345], how: 'park', lights: [[368, 215, 150, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-pools': { fy: .72, ship: [350, 361, 355], how: 'park', lights: [[395, 205, 140, COLD], [580, 200, 110, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-street': { fy: .62, ship: [395, 341, 355], how: 'park', lights: [[330, 330, 130, LAMP], [520, 320, 120, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-towers': { fy: .34, ship: [425, 274, 345], how: 'park', lights: [[410, 220, 170, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-works': { fy: .72, ship: [560, 365, 345], how: 'park', lights: [[330, 385, 120, LAMP], [480, 380, 120, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-pipes': { fy: .76, ship: [560, 373, 345], how: 'park', lights: [[375, 370, 130, LAMP], [620, 400, 100, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-grey': { fy: .42, ship: [440, 293, 345], how: 'park', lights: [[340, 150, 190, LAMP]], dust: ['#f0e2c4', 16] },
+  'town-moor': { fy: .5, ship: [330, 313, 345], how: 'park', lights: [[320, 270, 170, LAMP]], dust: ['#e6eef0', 16] },
+  'town-geese': { fy: .72, ship: [405, 373, 319], how: 'park', lights: [], dust: ['#f0e2c4', 16] },
+  'town-geese-2': { fy: .33, ship: [428, 264, 312], how: 'park', lights: [], dust: ['#f0e2c4', 16] },
+  'town-geese-3': { fy: .66, ship: [425, 372, 270], how: 'park', lights: [], dust: ['#f0e2c4', 16] },
+  'town-bales': { fy: .6, ship: [500, 336, 355], how: 'park', lights: [], dust: ['#f0e2c4', 16] },
+  'town-bales-2': { fy: .66, ship: [520, 362, 300], how: 'park', lights: [], dust: ['#f0e2c4', 16] },
+  'town-bales-3': { fy: .6, ship: [385, 316, 355], how: 'park', lights: [], dust: ['#f0e2c4', 16] },
+  'town-bales-4': { fy: .6, ship: [622, 329, 345], how: 'park', lights: [], dust: ['#f0e2c4', 16] },
+  'town-library-1': { fy: .7, ship: [190, 358, 355], how: 'park', lights: [], dust: ['#e6eef0', 14] },
+  'town-library-2': { fy: .78, ship: [575, 388, 320], how: 'park', lights: [], dust: ['#e6eef0', 14] },
+  'town-library-3': { fy: .74, ship: [384, 378, 320], how: 'park', lights: [], dust: ['#e6eef0', 14] },
+  'town-library-4': { fy: .72, ship: [205, 366, 355], how: 'park', lights: [], dust: ['#e6eef0', 14] },
+  'town-library-5': { fy: .76, ship: [610, 380, 334], how: 'park', lights: [], dust: ['#e6eef0', 14] },
+  'town-barn-1': { fy: .72, ship: [205, 375, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-barn-2': { fy: .74, ship: [500, 378, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-barn-3': { fy: .68, ship: [600, 363, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-barn-4': { fy: .58, ship: [440, 340, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-barn-5': { fy: .62, ship: [235, 349, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-barn-6': { fy: .5, ship: [400, 319, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-barn-7': { fy: .66, ship: [639, 358, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-cottage-1': { fy: .85, ship: [640, 395, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-cottage-2': { fy: .6, ship: [400, 342, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-cottage-3': { fy: .72, ship: [440, 370, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-cottage-4': { fy: .6, ship: [395, 340, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-cottage-5': { fy: .62, ship: [305, 347, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-cottage-6': { fy: .68, ship: [450, 363, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-cottage-7': { fy: .6, ship: [410, 335, 345], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-brick-1': { fy: .86, ship: [398, 402, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-brick-2': { fy: .74, ship: [570, 375, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-cottage-8': { fy: .62, ship: [395, 347, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-gloves': { fy: .72, lights: [], dust: ['#dfeaf0', 12] },
+  'town-coats-1': { fy: .9, ship: [440, 418, 319], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-coats-2': { fy: .62, ship: [235, 350, 312], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-coats-3': { fy: .62, ship: [440, 347, 320], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-coats-4': { fy: .64, ship: [370, 355, 312], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-coats-5': { fy: .62, ship: [290, 350, 312], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-coats-6': { fy: .74, ship: [170, 378, 320], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-coats-7': { fy: .8, ship: [625, 395, 312], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-seafarm-1': { fy: .75, ship: [500, 370, 320], how: 'hover', lights: [], dust: ['#dfeaf0', 14] },
+  'town-seafarm-2': { fy: .62, ship: [160, 350, 312], how: 'hover', lights: [], dust: ['#dfeaf0', 14] },
+  'town-seafarm-3': { fy: .7, ship: [395, 322, 230], how: 'hover', lights: [], dust: ['#dfeaf0', 14] },
+  'town-seafarm-4': { fy: .8, ship: [590, 395, 312], how: 'hover', lights: [], dust: ['#dfeaf0', 14] },
+  'town-seafarm-5': { fy: .66, ship: [565, 355, 312], how: 'hover', lights: [], dust: ['#dfeaf0', 14] },
+  'town-seafarm-6': { fy: .78, ship: [560, 390, 312], how: 'hover', lights: [], dust: ['#dfeaf0', 14] },
+  'town-seafarm-7': { fy: .5, ship: [139, 293, 345], how: 'hover', lights: [], dust: ['#dfeaf0', 14] },
+  'town-seafarm-8': { fy: .3, ship: [642, 271, 312], how: 'hover', lights: [], dust: ['#dfeaf0', 14] },
+  'town-seafarm-9': { fy: .68, ship: [640, 365, 312], how: 'hover', lights: [], dust: ['#dfeaf0', 14] },
+  'town-boatyard-1': { fy: .74, ship: [200, 380, 319], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-boatyard-2': { fy: .74, ship: [370, 380, 312], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-boatyard-3': { fy: .7, ship: [510, 370, 312], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-boatyard-4': { fy: .72, ship: [240, 375, 312], how: 'park', lights: [], dust: ['#dfeaf0', 14] },
+  'town-orchard-1': { fy: .72, ship: [560, 375, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-orchard-2': { fy: .6, ship: [190, 346, 300], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-orchard-3': { fy: .62, ship: [400, 348, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-orchard-4': { fy: .75, ship: [330, 382, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-orchard-5': { fy: .62, ship: [400, 348, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-orchard-6': { fy: .58, ship: [560, 338, 320], how: 'hover', lights: [], dust: ['#f0e2c4', 14] },
+  'town-orchard-7': { fy: .66, ship: [385, 358, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-orchard-8': { fy: .64, ship: [350, 353, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-pigment-1': { fy: .55, ship: [625, 333, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-pigment-2': { fy: .5, ship: [570, 319, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-pigment-3': { fy: .58, ship: [440, 338, 320], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-pigment-4': { fy: .4, ship: [365, 295, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-pigment-5': { fy: .6, ship: [500, 345, 312], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-mud-1': { fy: .35, ship: [420, 281, 320], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-mud-2': { fy: .4, ship: [370, 295, 312], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-mud-3': { fy: .4, ship: [290, 292, 312], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-mud-4': { fy: .4, ship: [520, 295, 312], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-mud-5': { fy: .4, ship: [545, 295, 312], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-mud-6': { fy: .5, ship: [545, 312, 312], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-mud-7': { fy: .5, ship: [425, 310, 320], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-mud-8': { fy: .45, ship: [400, 308, 312], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-brick-3': { fy: .7, ship: [560, 365, 319], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-brick-4': { fy: .62, ship: [150, 347, 319], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-brick-5': { fy: .74, ship: [545, 377, 319], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-brick-6': { fy: .7, ship: [185, 367, 319], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-brick-7': { fy: .8, ship: [610, 387, 319], how: 'park', lights: [], dust: ['#f0d2c4', 14] },
+  'town-hall-1': { fy: .8, ship: [610, 393, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-hall-2': { fy: .86, ship: [245, 408, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-hall-3': { fy: .84, ship: [570, 403, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-hall-4': { fy: .86, ship: [590, 408, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-hall-5': { fy: .8, ship: [620, 393, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-stall-1': { fy: .76, ship: [430, 383, 319], how: 'park', lights: [], dust: ['#ffdf9a', 14] },
+  'town-stall-2': { fy: .62, ship: [525, 350, 312], how: 'park', lights: [], dust: ['#ffdf9a', 14] },
+  'town-stall-3': { fy: .68, ship: [240, 363, 319], how: 'park', lights: [], dust: ['#ffdf9a', 14] },
+  'town-stall-4': { fy: .72, ship: [240, 373, 319], how: 'park', lights: [], dust: ['#ffdf9a', 14] },
+  'town-stall-5': { fy: .66, ship: [400, 359, 319], how: 'park', lights: [], dust: ['#ffdf9a', 14] },
+  'town-toast-1': { fy: .45, ship: [410, 297, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-toast-2': { fy: .4, ship: [440, 285, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-toast-3': { fy: .25, ship: [400, 150, 319], how: 'hover', lights: [], dust: ['#f0e2c4', 14] },
+  'town-toast-4': { fy: .5, ship: [330, 317, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-toast-5': { fy: .4, ship: [370, 294, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-toast-6': { fy: .85, ship: [150, 405, 319], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-dog-1': { fy: .62, ship: [668, 366, 240], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-dog-2': { fy: .75, ship: [382, 400, 230], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-dog-3': { fy: .5, ship: [640, 338, 245], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-noon-1': { fy: .7, ship: [380, 376, 300], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-noon-2': { fy: .66, ship: [390, 367, 300], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-noon-3': { fy: .7, ship: [330, 376, 300], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-noon-4': { fy: .62, ship: [480, 357, 300], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-noon-5': { fy: .7, ship: [400, 376, 300], how: 'park', lights: [], dust: ['#f0e2c4', 14] },
+  'town-one-1': { fy: .06, ship: [600, 150, 290], how: 'hover', lights: [], dust: ['#f0e2c4', 14] },
+  'town-one-2': { fy: .15, ship: [600, 140, 290], how: 'hover', lights: [], dust: ['#f0e2c4', 14] },
+  'town-one-3': { fy: .1, ship: [610, 150, 290], how: 'hover', lights: [], dust: ['#f0e2c4', 14] },
+  'town-one-4': { fy: .2, ship: [570, 150, 290], how: 'hover', lights: [], dust: ['#f0e2c4', 14] },
+  'town-scorch-1': { fy: .7, ship: [390, 376, 310], how: 'park', lights: [], dust: ['#8d9aa3', 14] },
+  'town-scorch-2': { fy: .7, ship: [390, 376, 310], how: 'park', lights: [], dust: ['#8d9aa3', 14] },
+  'town-scorch-3': { fy: .6, ship: [385, 350, 310], how: 'park', lights: [], dust: ['#8d9aa3', 14] },
+  'town-scorch-4': { fy: .7, ship: [385, 376, 310], how: 'park', lights: [], dust: ['#8d9aa3', 14] },
+  'town-grove-1': { fy: .7, ship: [430, 376, 310], how: 'park', lights: [], dust: ['#f3dc8c', 14] },
+  'town-grove-2': { fy: .6, ship: [540, 350, 310], how: 'park', lights: [], dust: ['#f3dc8c', 14] },
+  'town-grove-3': { fy: .6, ship: [385, 350, 310], how: 'park', lights: [], dust: ['#f3dc8c', 14] },
+  'town-grove-4': { fy: .75, ship: [560, 388, 300], how: 'park', lights: [], dust: ['#f3dc8c', 14] },
+  'town-grove-5': { fy: .72, ship: [330, 380, 300], how: 'park', lights: [], dust: ['#f3dc8c', 14] },
+  'town-grove-6': { fy: .7, ship: [370, 376, 310], how: 'park', lights: [], dust: ['#f3dc8c', 14] },
+  // The café at Steady On, seen from inside, so no ship.
+  'town-cafe': { fy: .5, lights: [[382, 154, 90, LAMP]], dust: ['#dfeaf0', 14] },
+  'town-cafe-2': { fy: .5, lights: [[172, 66, 90, LAMP], [392, 100, 60, LAMP], [672, 74, 70, LAMP]], dust: ['#ffd999', 14] },
   orbit: { fy: .3, sail: true, lights: [], dust: ['#e6eef0', 10] },
+  'lantern-dark': { fy: .3, high: 265, place: 'space', how: 'hover', lights: [[384, 67, 70, '#5fb8ff']], dust: ['#dfe8f0', 14] },
+  'lantern-lit': { fy: .3, high: 265, place: 'space', how: 'hover', lights: [[384, 67, 230, LAMP], [384, 67, 90, LAMP]], dust: ['#ffe2b0', 18] },
+  // shelf: the middle of the ledge, how wide the things on it may spread, how tall that box is for its width, and how far down it the ledge comes.
+  'shelf-long': { fy: .5, shelf: [384, 334, 474, .38, .82], lights: [[384, 180, 260, '#9fc4e8']], dust: ['#e6eef0', 12] },
+  'shelf-round': { fy: .92, shelf: [372, 459, 240, 1, .9], lights: [[372, 360, 200, LAMP]], dust: ['#e6eef0', 12] },
   title: { fy: .24, sail: true, lights: [[390, 150, 260, '#7fd0ff']], dust: ['#e6eef0', 14] },
-  'town-desert': { fy: .62, ship: [585, 372, 165], how: 'park', lights: [[320, 270, 220, LAMP]], dust: ['#f0d2c4', 16] },
-  'town-ocean': { fy: .5, ship: [600, 345, 155], how: 'park', lights: [[300, 230, 200, LAMP]], dust: ['#e6eef0', 16] },
+  'town-desert': { fy: .62, ship: [585, 338, 355], how: 'park', lights: [[320, 270, 220, LAMP]], dust: ['#f0d2c4', 16] },
+  'town-ocean': { fy: .5, ship: [600, 309, 355], how: 'park', lights: [[300, 230, 200, LAMP]], dust: ['#e6eef0', 16] },
   ...Object.fromEntries(WORLDS.map(k => [`sky-${k}`, { fy: .4, sail: true, lights: [], dust: ['#e6eef0', 8] }])),
   ...Object.fromEntries(WORLDS.filter(k => k !== 'gas').map(k => [`land-${k}`, { fy: .8, place: 'land', how: 'park', lights: [[430, 330, 230, LAMP]], dust: ['#f0e2c4', 18] }])),
   hangar: { fy: .66, ship: [424, 335, 350], how: 'hang', ropes: [[307, 224], [540, 268]], lights: [[70, 272, 70, LAMP], [122, 277, 60, LAMP], [298, 291, 50, LAMP], [429, 287, 70, LAMP], [671, 282, 60, LAMP]], dust: ['#ffe0b0', 16] },
+  keys: { pic: 'hangar', fy: .66, ship: [262, 345, 300], how: 'hang', ropes: [[241, 236], [306, 196]], hand: 'keys', lights: [[70, 272, 70, LAMP], [122, 277, 60, LAMP], [298, 291, 50, LAMP], [429, 287, 70, LAMP], [671, 282, 60, LAMP]], dust: ['#ffe0b0', 16] },
   'shipyard-hooks': { fy: .35, lights: [[60, 150, 200, '#6fb6c0']], dust: ['#dfe8e6', 12] },
   'notice-board': { fy: .46, lights: [[380, 150, 260, LAMP]], dust: ['#dfeaf0', 10], board: true },
   // Rooms for talking in. eye: where to look, and how much closer. seat: where a frog sits on the table, and where a TV-head rests both hands.
@@ -106,8 +229,9 @@ export function createRoom(stage, guest = () => {}) {
   let name = null, spec = null, args = {}, on = null, who = null, clay_ = null, pose = 0, turn = 0, laid = '', moored = null, afloat = false, made = false, coming = false; const ahead = new Set(), url = n => `assets/rooms/${ROOMS[n]?.pic || n}.webp`;
   const seat = w => { if (w === who) return; who = w; clay_ = w ? lookOf(w) : null; clay_?.files.forEach(model); const g = w && !clay_ && spec.guest ? w : null; stage.classList.toggle('guest', !!g); if (!g) front.style.cssText = ''; laid = ''; guest(g); };
   const moor = id => { id = id && (spec.ship || spec.place) ? id : null; if (id === moored) return; moored = id; made = CLAY_SHIPS.includes(id); if (made) model(`ship-${id}`); const deep = id && !made; stage.classList.toggle('guest', !!deep); if (!deep) front.style.cssText = ''; laid = ''; afloat = !!guest(null, deep && { ship: id, how: spec.how }); };
+  let stocked = false; const stock = more => { const want = !!(more && spec.shelf); if (!want && !stocked) return; stocked = want && !!guest(null, null, { things: more.things || [], close: more.close }); stage.classList.toggle('guest', stocked); if (!stocked) front.style.cssText = ''; laid = ''; };
   // Where the ship goes, as the middle and size of a square; and where a clay station goes, as its middle, its foot and the room it has.
-  const across = (u, x0, W) => x0 + W * (args.flip ? 1 - u : u), berth = (x0, y0, W, H) => spec.ship || (spec.place === 'land' ? [across(args.station ? .17 : .6, x0, W), y0 + H * .7, Math.min(W * .3, H * .75)] : [across(.86, x0, W), y0 + H * .34, Math.min(W * .3, H * .8)]);
+  const across = (u, x0, W) => x0 + W * (args.flip ? 1 - u : u), berth = (x0, y0, W, H) => spec.ship || (spec.place === 'land' ? [across(args.station ? .17 : .6, x0, W), y0 + H * .72, Math.min(W * .42, H * 1.1)] : [across(.86, x0, W), y0 + H * .34, Math.min(W * .38, H)]);
   const sail = createSail(c, model);
   function dock(t, x0, y0, W, H) { // the world below, the clay station, and a clay ship beside it
     if (args.world) sail.world(args.world, args.flip ? WIDE - 194 : 194, 164, 340);
@@ -117,7 +241,7 @@ export function createRoom(stage, guest = () => {}) {
     const k = args.come ? Math.max(0, Math.min(1, args.come())) : 1, far = (1 - k) ** 2 * (1 + .6 * k), side = X > x0 + W / 2 ? 1 : -1, x = Math.max(x0 + wide0 * .52, Math.min(x0 + W - wide0 * .52, X)) + (still ? 0 : far * ((side > 0 ? x0 + W - X : X - x0) + wide0 * 1.1)) * side, y = Y - (still ? far * (Y - y0 + wide0 / p * .7) : -far * H * .2), z = Z, wide = wide0 * (1 + far * (still ? .35 : 1.1)), tall = wide / p, left = spec.how !== 'hang' && side > 0;
     if (still) { c.save(); c.globalAlpha = Math.max(0, 1 - far * 1.5); c.fillStyle = '#120a0877'; c.beginPath(); c.ellipse(x, Y + wide0 / p * .46, wide0 * .46, wide0 / p * .13, 0, 0, 7); c.fill(); c.restore(); } if (k < 1) sail.glow(x + (left ? 1 : -1) * wide * .45, y, wide * .24, '#ffb45e', Math.min(1, (1 - k) * 4) * .4); c.save(); c.translate(x, y + (still ? 0 : Math.sin(t * .6) * z * .012)); c.rotate(still ? 0 : Math.sin(t * .5) * .018); if (left) c.scale(-1, 1); c.drawImage(s, -wide / 2, -tall / 2, wide, tall); c.restore();
   }
-  const off = () => { if (name && spec) { seat(null); moor(null); } name = null; coming = false; img.hidden = air.hidden = true; stage.classList.remove('room'); };
+  const off = () => { if (name && spec) { seat(null); moor(null); stock(null); } name = null; coming = false; img.hidden = air.hidden = true; stage.classList.remove('room'); };
   // What part of the picture shows: how big one of its steps is, and its top left corner.
   function view(w, h) {
     const high = spec.high || 512, cover = Math.max(w / WIDE, h / high), k = spec.eye ? Math.max(cover, Math.min(cover * spec.eye[2], h / 205)) : cover, W = w / k, H = h / k; if (!spec.eye) return [k, (WIDE - W) / 2, (high - H) * spec.fy];
@@ -141,19 +265,20 @@ export function createRoom(stage, guest = () => {}) {
     fetch(list) { for (const n of list) if (!ahead.has(n)) { ahead.add(n); new Image().src = url(n); } },
     // Resolves false if the picture could not be had, so the caller can show something else.
     show(n, more = {}) {
-      on = null; if (n === name && !more.flip === !args.flip) { args = more; if (more.who && more.who === who) pose++; else { pose = 0; seat(more.who || null); } if (!spec.sail) moor(more.ship); if (spec.sail) sail.needs(more).forEach(model); return Promise.resolve(true); }
-      if (name) { seat(null); moor(null); } const mine = ++turn; coming = true; name = n; spec = more.flip ? mirror(ROOMS[n]) : ROOMS[n]; args = more; pose = 0; laid = ''; if (more.station) model(`station-${more.station}`); more.notes?.forEach(x => lookOf(x.who)?.files.slice(0, 1).forEach(model)); const p = new Image(), soon = f => f && (model(f), held.get(f).decode().catch(() => {})); p.src = url(n); stage.classList.add('room'); // nothing else shows while it loads
-      return Promise.all([p.decode(), ...(ROOMS[n].sail ? sail.needs(more).map(soon) : []), soon(more.station && `station-${more.station}`), soon(more.world && `planet-${more.world}`), soon(CLAY_SHIPS.includes(more.ship) && ROOMS[n].how && `ship-${more.ship}`)]).then(() => { if (mine !== turn) return true; coming = false; img.src = p.src; img.classList.toggle('flip', !!more.flip); laid = ''; img.hidden = air.hidden = false; stage.classList.add('room'); if (!who) seat(args.who || null); if (!spec.sail) moor(args.ship); return true; }, () => { if (mine !== turn) return true; off(); return false; });
+      on = null; if (n === name && !more.flip === !args.flip) { args = more; if (more.who && more.who === who) pose++; else { pose = 0; seat(more.who || null); } if (!spec.sail) moor(more.ship); if (spec.shelf) stock(more); if (spec.sail) sail.needs(more).forEach(model); return Promise.resolve(true); }
+      if (name) { seat(null); moor(null); stock(null); } const mine = ++turn; coming = true; name = n; spec = more.flip ? mirror(ROOMS[n]) : ROOMS[n]; args = more; pose = 0; laid = ''; if (more.station) model(`station-${more.station}`); more.notes?.forEach(x => lookOf(x.who)?.files.slice(0, 1).forEach(model)); const p = new Image(), soon = f => f && (model(f), held.get(f).decode().catch(() => {})); p.src = url(n); stage.classList.add('room'); // nothing else shows while it loads
+      return Promise.all([p.decode(), ...(ROOMS[n].sail ? sail.needs(more).map(soon) : []), soon(more.station && `station-${more.station}`), soon(more.world && `planet-${more.world}`), soon(ROOMS[n].hand), soon(CLAY_SHIPS.includes(more.ship) && ROOMS[n].how && `ship-${more.ship}`)]).then(() => { if (mine !== turn) return true; coming = false; img.src = p.src; img.classList.toggle('flip', !!more.flip); laid = ''; img.hidden = air.hidden = false; stage.classList.add('room'); if (!who) seat(args.who || null); if (!spec.sail) moor(args.ship); if (spec.shelf) stock(args); return true; }, () => { if (mine !== turn) return true; off(); return false; });
     },
     hide() { turn++; off(); },
     look(id) { on = id; if (args.ships?.includes(id)) { args.ship = id; if (name && !img.hidden) moor(id); } const w = args.faces?.[id]; if (w && name && !img.hidden) seat(w); else if (w) args.who = w; },
     draw(t, still) {
       const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || img.hidden || coming) return; /* the last picture waits, whole, until the next is ready */ if (still) t = 6; const ratio = Math.min(devicePixelRatio || 1, 1.6), W = Math.round(w * ratio), H = Math.round(h * ratio); if (air.width !== W || air.height !== H) { air.width = W; air.height = H; }
-      const [k, x0, y0] = view(w, h), high = spec.high || 512, now = [k, x0, y0].join(); if (now !== laid) { laid = now; const box = (el, x, y, a, b) => { el.style.cssText = `left:${(x - x0) * k}px;top:${(y - y0) * k}px;width:${a * k}px;height:${b * k}px`; }; box(img, 0, 0, WIDE, high); if (moored && !made) { const [a, b, z] = berth(x0, y0, w / k, h / k); box(front, a - z / 2, b - z / 2, z, z); } else if (stage.classList.contains('guest')) box(front, spec.guest[0], spec.guest[1], spec.guest[2], spec.guest[2]); }
+      const [k, x0, y0] = view(w, h), high = spec.high || 512, now = [k, x0, y0].join(); if (now !== laid) { laid = now; const box = (el, x, y, a, b) => { el.style.cssText = `left:${(x - x0) * k}px;top:${(y - y0) * k}px;width:${a * k}px;height:${b * k}px`; }; box(img, 0, 0, WIDE, high); if (stocked) { const [sx, sy, sw, r, d] = spec.shelf, a = Math.min(sw, w / k * .97), mid = Math.max(x0 + a / 2, Math.min(x0 + w / k - a / 2, sx)); box(front, mid - a / 2, sy - a * r * d, a, a * r); } else if (moored && !made) { const [a, b, z] = berth(x0, y0, w / k, h / k); box(front, a - z / 2, b - z / 2, z, z); } else if (stage.classList.contains('guest')) box(front, spec.guest[0], spec.guest[1], spec.guest[2], spec.guest[2]); }
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(k * ratio, 0, 0, k * ratio, -x0 * k * ratio, -y0 * k * ratio);
       if (spec.small && args.seed) { const r = hashText('table' + args.seed); spec.small.forEach(([x, y, tall], i) => { const m = i !== r % 4 && model(`small${(r + i * 2) % 5}`); if (m) stand(m, x, y, tall, t, i + 2); }); }
       if (moored && (afloat || made && model(`ship-${moored}`)) && spec.ropes) { const [a, b, z] = spec.ship; for (const [w, col] of [[4.5, '#2b2320'], [2.4, '#a98c66']]) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; spec.ropes.forEach(([x, y], i) => { c.beginPath(); c.moveTo(x, y); c.lineTo(a + (i ? 1 : -1) * z * .12, b - z * .1); c.stroke(); }); } }
       if (spec.sail) sail.draw({ x0, y0, W: w / k, H: h / k }, t, args, still, on); else if (!spec.eye) dock(t, x0, y0, w / k, h / k);
+      const held_ = spec.hand && model(spec.hand); if (held_) { const V = w / k, U = h / k, p = held_.naturalWidth / held_.naturalHeight, wide = Math.min(V * .66, U * 1.55), x = x0 + V - wide + 4; c.drawImage(held_, x + Math.sin(t * .5) * 2, y0 + U * .56 - wide / p / 2 + Math.sin(t * .8) * 2, wide, wide / p); } // someone's hand, reaching in from the right
       if (spec.front && stage.classList.contains('guest')) spec.front.forEach(cover);
       let shine = null; if (clay_ && spec.seat?.[clay_.kind]) { const m = model(clay_.files[pose % clay_.files.length]), [x, y, tall] = spec.seat[clay_.kind]; if (m) { const wide = stand(m, x, y, clay_.kind === 'human' ? tall * m.naturalHeight / 600 : tall, t); // a tall hat adds to a person's height
         if (clay_.kind === 'human' && spec.behind) cover(spec.behind); if (clay_.kind === 'telly') shine = [x - wide * .06, y - tall * .52, tall * .55]; } }
