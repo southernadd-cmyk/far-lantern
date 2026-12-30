@@ -16,11 +16,13 @@ export const ROOMS = {
   standing: { fy: .4, lights: [[384, 30, 260, '#dfe9cf']], dust: ['#f4f0d0', 16], arms: true },
   'notice-board': { fy: .46, lights: [[380, 150, 260, LAMP]], dust: ['#dfeaf0', 10], board: true },
   // Rooms for talking in. eye: where to look, and how much closer. seat: where a frog sits on the table, and where a TV-head rests both hands.
-  crew: { fy: .5, eye: [410, 262, 1.3], seat: { frog: [410, 356, 182], telly: [407, 337, 168] }, lights: [[395, 57, 110, LAMP]], dust: ['#fff3cf', 10], small: [[243, 300, 44], [612, 424, 74], [186, 398, 70]],
+  crew: { fy: .5, eye: [410, 262, 1.3], seat: { frog: [410, 356, 182], telly: [407, 337, 168], human: [410, 331, 196] },
+    behind: [284, 338, 290, 330, 300, 324, 320, 319, 336, 316, 337, 287, 357, 284, 361, 300, 361, 316, 375, 315, 375, 292, 392, 292, 393, 314, 420, 314, 462, 318, 463, 304, 481, 304, 481, 319, 500, 323, 520, 332, 520, 345, 400, 370, 290, 350], lights: [[395, 57, 110, LAMP]], dust: ['#fff3cf', 10], small: [[243, 300, 44], [612, 424, 74], [186, 398, 70]],
     // The clutter on the table, which belongs in front of anybody sitting behind it; and the square a 3D guest is drawn in.
     front: [[336, 287, 356, 284, 361, 300, 360, 328, 334, 328, 333, 300], [375, 291, 393, 291, 393, 328, 402, 330, 395, 344, 330, 344, 332, 330, 375, 328], [463, 304, 481, 304, 480, 326, 488, 330, 460, 331]], guest: [227.2, 62.1, 355.7] },
-  'side-door': { fy: .5, eye: [352, 250, 1.3], seat: { frog: [340, 335, 158], telly: [338, 331, 146] }, lights: [[314, 27, 120, LAMP], [553, 35, 120, LAMP]], dust: ['#ffd999', 12] },
-  story: { fy: .35, eye: [405, 222, 1.25], seat: { frog: [432, 294, 172], telly: [432, 292, 158], human: [432, 284, 184] },
+  'side-door': { fy: .5, eye: [352, 250, 1.3], seat: { frog: [340, 335, 158], telly: [338, 331, 146], human: [328, 330, 168] },
+    behind: [180, 324, 290, 318, 292, 299, 325, 299, 326, 308, 345, 308, 347, 318, 405, 317, 407, 332, 400, 342, 340, 350, 180, 352], lights: [[314, 27, 120, LAMP], [553, 35, 120, LAMP]], dust: ['#ffd999', 12] },
+  story: { fy: .35, eye: [405, 222, 1.25], hats: 26, seat: { frog: [432, 294, 172], telly: [432, 292, 158], human: [432, 284, 184] },
     // People have no legs, so they stand behind the table: its top and the plates on it.
     behind: [180, 313, 180, 287, 200, 277, 253, 277, 316, 268, 328, 259, 348, 256, 370, 263, 384, 252, 414, 257, 432, 246, 468, 243, 477, 259, 494, 270, 560, 271, 584, 286, 584, 313], lights: [[145, 125, 150, FIRE], [362, 185, 150, '#7fd0d8']], dust: ['#bfe6ea', 12] },
 };
@@ -70,7 +72,7 @@ export function createRoom(stage, guest = () => {}) {
   // What part of the picture shows: how big one of its steps is, and its top left corner.
   function view(w, h) {
     const high = spec.high || 512, cover = Math.max(w / WIDE, h / high), k = spec.eye ? Math.max(cover, Math.min(cover * spec.eye[2], h / 205)) : cover, W = w / k, H = h / k; if (!spec.eye) return [k, (WIDE - W) / 2, (high - H) * spec.fy];
-    const s = Object.values(spec.seat), top = Math.min(...s.map(([, y, tall]) => y - tall)) - (spec.seat.human ? 26 : 6); return [k, Math.max(0, Math.min(WIDE - W, spec.eye[0] - W / 2)), Math.max(0, Math.min(high - H, spec.eye[1] - H / 2, top))];
+    const s = Object.values(spec.seat), top = Math.min(...s.map(([, y, tall]) => y - tall)) - (spec.hats || 6); return [k, Math.max(0, Math.min(WIDE - W, spec.eye[0] - W / 2)), Math.max(0, Math.min(high - H, spec.eye[1] - H / 2, top))];
   }
   function stand(m, x, y, tall, t, i = 0) { // a model on its own small shadow, breathing a little
     const w = tall * m.naturalWidth / m.naturalHeight, g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#160a04b0'); g.addColorStop(1, '#160a0400'); c.save(); c.translate(x, y - tall * .01); c.scale(w * .56, tall * .06); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore();
