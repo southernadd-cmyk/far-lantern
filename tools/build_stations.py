@@ -29,9 +29,10 @@ PINK={**{f'station-{n}':0 for n in 'theatre causeway terrace palace parade minar
 # cut out by how pink each spot is beside the background, bright or dark: for black clay and deep shadows
 HUE=[f'station-{n}' for n in 'goat-1 goat-2 goat-3 goat-4 umbrella-3 umbrella-5'.split()]
 # black, brown and gold together: pink has more blue in it than green, and those have less
-WARM=[f'station-kettle-{n}' for n in range(1,9)]+[f'station-fleece-{n}' for n in (2,3,5)]+[f'station-hull-{n}' for n in range(1,11)]+['station-read-1','station-post-3','station-post-4','station-post-8']+['station-clock-3','station-clock-4']
+WARM=[f'station-kettle-{n}' for n in range(1,9)]+[f'station-fleece-{n}' for n in (2,3,5)]+[f'station-hull-{n}' for n in range(1,11)]+['station-read-1','station-post-3','station-post-4','station-post-8']+['station-clock-3','station-clock-4']+[f'station-gift-{n}' for n in (2,3,4,5,6,8)]
 # pink things on pink: the background is whatever can be reached from a smooth patch of it without crossing an outline
 FLOOD=['station-umbrella-2','station-umbrella-4']
+for k in 'sieve-1 ember-1 gift-7 bead-1 drum-1 crane-1 crane-2 flinch-2 eye-1'.split(): DEEP['station-'+k]=.45
 # red things that belong to the model
 KEEP={'station-theatre':[[(366,368),(362,300),(375,250),(400,215),(440,203),(480,215),(505,255),(512,310),(508,362),(480,372),(420,366)]]}
 oval=lambda x,y,a,b:[(int(x+a*np.cos(k/18*np.pi)),int(y+b*np.sin(k/18*np.pi))) for k in range(36)]
@@ -41,7 +42,16 @@ DROP.update({'station-kettle-1':[[(0,0),(28,0),(28,350),(12,400),(30,450),(90,49
  'station-kettle-2':[[(0,0),(20,150),(0,240),(4,330),(22,395),(60,450),(130,492),(230,508),(230,512),(0,512)],[(768,0),(752,150),(768,240),(764,330),(746,395),(706,450),(636,492),(540,508),(540,512),(768,512)]],
  'station-kettle-4':[[(0,0),(146,0),(146,512),(0,512)],[(650,0),(768,0),(768,512),(606,512),(606,455),(622,400),(622,235),(650,215)]]})
 # red clay on pink, which only an eye can tell apart
-KEEP.update({'station-hull-2':[oval(653,103,74,34),[(217,60),(262,58),(266,100),(262,115),(216,112)]],'station-hull-3':[[(88,322),(170,365),(225,385),(262,430),(320,457),(350,440),(376,398),(376,385),(200,330)],[(515,385),(521,414),(580,404),(640,373),(684,335),(688,312),(600,330)]],
+KEEP.update({'station-bang-1':[oval(380,437,222,31)],'station-flower-1':[oval(*o) for o in [(305,418,25,18),(431,374,17,11),(444,412,16,14),(288,243,8,9),(602,378,19,13),(625,398,18,13),(458,231,8,8),(507,208,13,13),(225,350,15,10),(302,328,13,10),(446,282,26,15),(580,388,9,14),(415,230,7,8),(502,180,20,16),(618,242,20,8)]],
+ 'station-nap-1':[oval(*o) for o in [(696,263,27,29),(279,427,19,18),(313,384,22,24),(645,331,23,22),(517,291,16,12),(107,420,9,9),(548,137,17,14)]]+[[(220,85),(232,85),(240,130),(239,172),(220,172)]],
+ 'station-cold-1':[[(163,262),(205,247),(235,250),(275,197),(289,215),(302,250),(299,290),(289,323),(270,346),(205,349),(176,343)],[(386,245),(410,217),(455,204),(495,207),(517,212),(529,240),(534,275),(519,318),(490,340),(440,346),(420,333)]],
+ 'station-bath-1':[[(95,375),(112,357),(170,357),(300,352),(500,347),(640,347),(691,373),(688,393),(650,408),(590,422),(545,436),(470,444),(415,452),(370,449),(320,432),(285,440),(240,452),(230,425),(182,403),(142,384)]],
+ 'station-rosy-1':[oval(*o) for o in [(374,137,24,20),(298,125,13,12),(227,156,17,20),(256,152,18,15),(197,217,28,23),(502,266,27,31),(438,333,25,20),(407,370,26,24),(515,159,14,19),(476,128,9,8),(451,117,10,7),(389,254,11,11),(350,347,13,14),(238,321,8,11),(287,250,54,75),(549,243,9,11)]],
+ 'station-tomato-1':[oval(*o) for o in [(191,177,35,29),(588,167,37,32),(275,374,21,19),(455,393,25,23),(494,428,26,28),(600,384,29,29),(145,412,27,34),(210,428,37,30)]],
+ 'station-eye-2':[oval(385,287,129,134)],'station-fuse-1':[oval(390,272,150,144)],'station-bazaar-2':[oval(*o) for o in [(241,184,27,28),(202,256,31,32),(383,167,10,13),(634,323,9,10)]],
+ 'station-bead-1':[oval(*o) for o in [(340,105,15,10),(341,138,17,19),(336,185,19,15),(611,95,19,18),(588,131,8,10),(640,212,16,21),(594,242,17,21),(607,323,11,12),(638,358,9,9),(641,441,21,19),(590,455,9,10),(383,396,27,15),(476,349,15,14),(466,412,17,21),(260,182,11,15),(161,300,13,12),(141,325,9,9),(398,252,7,8)]],'station-flinch-1':[[(600,338),(612,335),(636,352),(634,385),(612,393),(598,378)]],'station-gift-8':[oval(*o) for o in [(640,106,30,30),(579,466,19,19),(597,387,11,12),(167,160,11,13),(373,42,8,9),(282,351,18,18),(284,79,23,22),(312,308,15,15)]],'station-gift-9':[oval(*o) for o in [(177,152,20,20),(284,109,11,12),(325,149,14,13),(545,322,30,31),(350,382,16,16),(512,71,8,8),(214,238,18,18)]],
+ 'station-gift-2':[oval(364,221,20,22)],'station-gift-5':[oval(*o) for o in [(83,90,28,31),(338,43,15,15),(213,108,10,10),(129,126,15,15),(259,414,28,31),(309,386,16,16),(587,360,27,29),(650,401,21,21),(697,325,17,18),(649,240,15,18),(594,300,13,14),(545,407,12,18),(468,464,12,12),(416,464,11,12),(500,369,12,13)]],
+ 'station-apple-1':[[(0,490),(70,478),(92,450),(150,441),(280,432),(560,434),(650,452),(700,476),(762,494),(762,512),(0,512)]],'station-hull-2':[oval(653,103,74,34),[(217,60),(262,58),(266,100),(262,115),(216,112)]],'station-hull-3':[[(88,322),(170,365),(225,385),(262,430),(320,457),(350,440),(376,398),(376,385),(200,330)],[(515,385),(521,414),(580,404),(640,373),(684,335),(688,312),(600,330)]],
  'station-hull-5':[[(98,366),(128,424),(520,428),(600,404),(650,398),(690,330),(100,330)]],'station-hull-7':[[(487,300),(534,300),(526,323),(490,321)],[(37,268),(80,268),(72,297),(46,298)],[(262,180),(310,180),(310,206),(262,204)],[(389,176),(427,176),(427,194),(389,194)]],
  'station-hull-10':[[(163,381),(218,370),(218,407),(166,421)],[(373,350),(430,329),(431,361),(375,374)]],
  'station-read-3':[[(130,222),(165,190),(330,181),(600,193),(653,232),(662,250),(652,266),(654,330),(678,345),(668,362),(525,435),(497,437),(360,385),(142,318),(147,240)]],
@@ -50,6 +60,24 @@ KEEP.update({'station-hull-2':[oval(653,103,74,34),[(217,60),(262,58),(266,100),
 DROP['station-post-2']=[[(300,403),(468,403),(468,450),(300,450)]]
 DROP['station-read-3']=[[(380,490),(768,490),(768,512),(380,512)]]
 DROP['station-fleece-6']=[[(40,414),(222,414),(290,432),(300,446),(40,460)],[(560,392),(768,392),(768,512),(560,512)]]
+DROP.update({'station-bake-1':[[(60,440),(290,420),(330,437),(375,441),(375,512),(60,512)],[(375,441),(430,436),(480,420),(530,395),(768,395),(768,512),(375,512)]],'station-eye-1':[[(0,330),(118,330),(118,470),(0,470)]],
+ 'station-second-1':[[(100,400),(150,405),(200,436),(290,443),(340,425),(385,412),(385,480),(100,480)],[(388,392),(470,392),(560,372),(602,350),(768,350),(768,512),(388,512)]],
+ 'station-airing-1':[[(0,360),(100,360),(100,425),(140,425),(140,395),(226,395),(240,418),(272,425),(280,438),(325,438),(330,426),(430,421),(768,421),(768,512),(0,512)],[(638,404),(768,404),(768,512),(638,512)],[(642,320),(768,320),(768,420),(642,420)]],'station-egg-1':[[(0,415),(118,415),(118,446),(0,446)],[(118,415),(208,415),(208,450),(160,450),(140,430),(118,430)]],
+ 'station-captain-1':[[(0,345),(236,345),(236,430),(285,470),(285,512),(0,512)],[(0,345),(257,345),(257,380),(238,398),(236,430),(0,430)],[(516,394),(565,392),(565,366),(768,366),(768,512),(497,512),(497,470),(516,430)]],
+ 'station-rosy-1':[[(0,330),(235,330),(300,378),(340,394),(382,402),(382,512),(0,512)],[(412,400),(470,400),(490,420),(768,425),(768,512),(412,512)]],
+ 'station-sugar-1':[[(0,390),(300,405),(478,440),(478,512),(0,512)],[(500,440),(560,455),(640,458),(690,440),(768,440),(768,512),(500,512)]],
+ 'station-drum-1':[[(625,300),(768,300),(768,512),(625,512)],[(0,0),(768,0),(768,120),(0,120)]],'station-lemon-1':[[(612,440),(768,440),(768,512),(612,512)],[(640,0),(768,0),(768,60),(640,60)]],'station-lemon-2':[[(0,440),(326,440),(326,512),(0,512)],[(472,468),(768,468),(768,512),(472,512)]],
+ 'station-flinch-1':[[(690,465),(768,465),(768,512),(690,512)]],'station-apple-1':[[(0,380),(72,380),(72,440),(98,441),(92,450),(70,478),(0,490)],[(655,452),(662,438),(768,438),(768,494),(700,476)]],'station-seed-1':[[(0,360),(155,360),(155,398),(120,412),(104,415),(104,440),(0,440)],[(665,190),(768,190),(768,350),(665,350)]],'station-apple-2':[[(690,390),(768,390),(768,480),(690,480)]],'station-apple-3':[[(335,474),(470,445),(540,405),(768,400),(768,512),(335,512)]],'station-gift-1':[[(0,325),(92,325),(92,400),(0,400)]]})
+# where there is glass, or a gap behind a railing: whatever is pink there becomes clear glass, with only its shine left
+GLASS={'station-crane-1':[[(255,268),(370,268),(370,305),(255,305)],[(425,268),(540,268),(540,302),(425,302)],[(595,262),(668,262),(668,305),(595,305)]],'station-crane-2':[[(230,120),(330,120),(330,240),(230,240)],[(440,195),(560,195),(560,395),(440,395)],[(290,320),(450,320),(450,400),(290,400)]],
+ 'station-gift-4':[[(520,105),(660,105),(660,200),(520,200)]],'station-gift-5':[[(655,35),(750,35),(750,130),(655,130)]],'station-lemon-1':[[(120,345),(108,280),(130,200),(190,145),(380,135),(560,145),(620,190),(655,270),(655,345)]],'station-apple-1':[oval(420,240,200,205)],'station-seed-1':[[(235,297),(245,235),(270,190),(330,150),(490,150),(530,200),(542,297)]],
+ 'station-apple-2':[[(215,395),(210,230),(240,160),(330,110),(480,110),(590,220),(590,390)],[(70,245),(205,245),(205,320),(70,320)],[(595,190),(725,190),(725,275),(595,275)]]}
+DROP.update({'station-press-1':[[(515,405),(660,410),(660,455),(515,455)]],'station-nose-1':[[(575,380),(640,354),(655,385),(655,395),(606,397),(600,420),(540,420),(520,386),(550,387)]],'station-rope-1':[oval(258,365,20,17),[(494,412),(518,412),(520,432),(546,432),(546,412),(630,412),(630,420),(768,420),(768,512),(494,512)]],
+ 'station-flower-1':[[(0,305),(82,305),(104,335),(118,351),(135,351),(150,322),(225,320),(180,348),(170,380),(0,380)]],
+ 'station-cold-1':[[(0,0),(330,0),(330,110),(140,150),(60,260),(0,260)],[(0,405),(85,405),(85,440),(0,440)]],
+ 'station-bazaar-2':[[(384,440),(470,434),(515,434),(515,478),(384,478)],[(580,425),(634,437),(640,460),(580,470)],[(395,390),(430,388),(470,430),(470,440),(395,440)],[(150,287),(175,290),(205,294),(240,292),(240,312),(150,312)]],'station-party-1':[[(80,425),(117,425),(117,455),(80,455)]],'station-tomato-1':[[(750,400),(768,400),(768,512),(750,512)],[(0,395),(37,395),(37,476),(0,476)]],'station-coals-1':[[(0,300),(45,340),(32,395),(38,418),(60,425),(85,455),(0,455)]]})
+# shadows on the table and the wall: as pink as what they fall on, only darker
+SHADOWS=['station-'+k for k in 'coals-1 party-1 dial-1'.split()]
 DROP['station-fleece-1']=[[(100,436),(352,436),(352,480),(100,480)],[(420,436),(700,436),(700,480),(420,480)]]
 DROP['station-kettle-1'].append([(0,501),(768,501),(768,512),(0,512)]); KEEP['station-kettle-2']=[[(0,250),(100,240),(768,240),(768,512),(0,512)]]
 DROP.update({'station-goat-1':[[(300,412),(400,437),(480,460),(545,470),(620,476),(620,512),(300,512)]],'station-umbrella-4':[[(712,345),(768,345),(768,425),(722,425),(722,398)]],'station-umbrella-5':[[(0,474),(48,474),(48,512),(0,512)]],'station-terrace':[[(0,330),(75,330),(75,385),(40,400),(38,440),(0,440)]],'station-palace':[[(0,0),(70,0),(70,375),(28,430),(28,512),(0,512)]],'station-parade':[[(712,150),(768,150),(768,370),(755,370),(740,285),(712,275)]],
@@ -58,7 +86,7 @@ DROP.update({'station-goat-1':[[(300,412),(400,437),(480,460),(545,470),(620,476
 OTHERS={'ship-thistle-1':'raider','ship-magpie-2':'jackal','ship-firetail-5':'hook','ship-tortoise-3':'brute','ship-halberd-2':'spear','ship-magpie-5':'finch','ship-kestrel-4':'patrol','ship-drover-1':'trader1','ship-drover-2':'trader2','ship-packhorse-6':'trader3'}
 for k in OTHERS: DEEP[k]=.56
 for k in 'read-2 read-3 read-4 read-5 post-1 post-2 post-5 post-6 post-7'.split(): DEEP['station-'+k]=.36
-NAMES=[v for v in sys.argv[2:] if v!='--all'] or [*OTHERS]+[f'station-{n}' for n in 'grey long three telescope castle tether reef dome island hammer raft spire wand totem theatre causeway terrace palace parade minarets liner knot-1 knot-2 knot-3 knot-4 tangle-1 tangle-2 tangle-3 tangle-4 tide-1 tide-2 tide-3 tide-4 umbrella-1 umbrella-2 umbrella-3 umbrella-4 umbrella-5 goat-1 goat-2 goat-3 goat-4 kettle-1 kettle-2 kettle-3 kettle-4 kettle-5 kettle-6 kettle-7 kettle-8 fleece-1 fleece-2 fleece-3 fleece-4 fleece-5 fleece-6 hull-1 hull-2 hull-3 hull-4 hull-5 hull-6 hull-7 hull-8 hull-9 hull-10 hull-11 read-1 read-2 read-3 read-4 read-5 read-6 read-7 post-1 post-2 post-3 post-4 post-5 post-6 post-7 post-8 post-9 clock-1 clock-2 clock-3 clock-4'.split()]+['ship-'+s for s in 'wren-2 drover-3 heron-2 ox-6 thistle-4 magpie-1 bellwether-5 kestrel-7 firetail-2 tortoise-2 halberd-1 packhorse-1 cathedral-1'.split()]
+NAMES=[v for v in sys.argv[2:] if v!='--all'] or [*OTHERS]+[f'station-{n}' for n in 'grey long three telescope castle tether reef dome island hammer raft spire wand totem theatre causeway terrace palace parade minarets liner knot-1 knot-2 knot-3 knot-4 tangle-1 tangle-2 tangle-3 tangle-4 tide-1 tide-2 tide-3 tide-4 umbrella-1 umbrella-2 umbrella-3 umbrella-4 umbrella-5 goat-1 goat-2 goat-3 goat-4 kettle-1 kettle-2 kettle-3 kettle-4 kettle-5 kettle-6 kettle-7 kettle-8 fleece-1 fleece-2 fleece-3 fleece-4 fleece-5 fleece-6 hull-1 hull-2 hull-3 hull-4 hull-5 hull-6 hull-7 hull-8 hull-9 hull-10 hull-11 read-1 read-2 read-3 read-4 read-5 read-6 read-7 post-1 post-2 post-3 post-4 post-5 post-6 post-7 post-8 post-9 clock-1 clock-2 clock-3 clock-4 lemon-1 lemon-2 seed-1 apple-1 apple-2 apple-3 gift-1 gift-2 gift-3 gift-4 gift-5 gift-6 gift-7 gift-8 gift-9 flinch-1 drum-1 bead-1 crane-1 crane-2 bake-1 flinch-2 eye-1 egg-1 second-1 captain-1 rosy-1 bazaar-1 airing-1 sugar-1 tomato-1 eye-2 fuse-1 bazaar-2 coals-1 nap-1 watch-1 party-1 nose-1 cold-1 bath-1 rope-1 sieve-1 flower-1 ember-1 bang-1 dial-1 press-1 moss-1 cress-1'.split()]+['ship-'+s for s in 'wren-2 drover-3 heron-2 ox-6 thistle-4 magpie-1 bellwether-5 kestrel-7 firetail-2 tortoise-2 halberd-1 packhorse-1 cathedral-1'.split()]
 def shade(a): # the plain background, worked out from what is left once the model is ignored
     h,w,_=a.shape; y,x=np.mgrid[0:h,0:w]; u,v=x/w-.5,y/h-.5; P=np.stack([u*0+1,u,v,u*u,v*v,u*v,u**3,v**3,u*u*v,u*v*v,v**4,u**4],-1); near=np.zeros((h,w),bool); near[:,:14]=near[:,-14:]=near[8:22]=True
     for _ in range(12): B=P@np.linalg.lstsq(P[near],a[near],rcond=None)[0]; near=np.abs(a-B).max(-1)<14
@@ -86,9 +114,9 @@ for n in NAMES:
         cb=np.median(((f[...,0]-f[...,1])/np.maximum(f[...,0],40))[rim]); c=(f[...,0]-f[...,1])/np.maximum(f[...,0],40)
         if n in ('station-kettle-4','station-kettle-5'): b=np.broadcast_to(np.median(p[rim],0),p.shape)
         A=((.3*xb-x)/(.3*xb)).clip(0,1)*(f[...,0]>70); A=np.maximum(A,((.58*cb-c)/(.15*cb)).clip(0,1)); A=np.maximum(A,((62-f[...,0])/14).clip(0,1)*((c<.5)|(f[...,0]<26)|('hull' not in n))); k,L,st,_=cv2.connectedComponentsWithStats((A<.5).astype('uint8'))
-        A[cv2.dilate((st[:,4]<(150 if n[8:12] in ('hull','read','cloc') else 400))[L].astype('uint8'),np.ones((5,5)))>0]=1
+        A[cv2.dilate((st[:,4]<(150 if n[8:12] in ('hull','read','cloc','lemo','seed','appl','gift') else 400))[L].astype('uint8'),np.ones((5,5)))>0]=1
         for i in range(1,k):
-            if st[i,4]>=150 and n[8:12] in ('hull','read','cloc') and st[i,0]>3 and st[i,1]>3 and st[i,0]+st[i,2]<size[0]-3 and st[i,1]+st[i,3]<size[1]-3 and np.median(x[L==i])<.72*xb or 400<=st[i,4]<6000 and n[8:12] not in ('hull','read','cloc') and np.median(f[...,0][L==i])<.6*np.median(b[...,0]): A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=1
+            if st[i,4]>=150 and n[8:12] in ('hull','read','cloc','lemo','seed','appl','gift') and st[i,0]>3 and st[i,1]>3 and st[i,0]+st[i,2]<size[0]-3 and st[i,1]+st[i,3]<size[1]-3 and np.median(x[L==i])<.72*xb or 400<=st[i,4]<6000 and n[8:12] not in ('hull','read','cloc','lemo','seed','appl','gift') and np.median(f[...,0][L==i])<.6*np.median(b[...,0]): A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=1
     if 'goat' in n: # grey clay with pink light in its darker corners: fill the specks, and take the pink out below
         s1=(A>.5).astype('uint8'); near=lambda k: cv2.morphologyEx(s1,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k)))>0; A[near(9)|near(41)&(f[...,0]<.6*b[...,0])]=1
     if n in FLOOD:
@@ -108,6 +136,10 @@ for n in NAMES:
             edge=st[i,0]<3 or st[i,1]<3 or st[i,0]+st[i,2]>W*2-3 or st[i,1]+st[i,3]>H*2-3
             if not (edge or PINK[n] and st[i,4]>250): m[L==i]=0
         A[cv2.dilate(m,np.ones((3,3)))>0]=0
+    if n in SHADOWS+['station-cold-1']:
+        f=cv2.GaussianBlur(p,(0,0),1.6); r=np.maximum(f[...,0],20); m0=np.median(b.reshape(-1,3),0); pk=(f[...,2]-f[...,1])/r/((m0[2]-m0[1])/m0[0]); cc=(f[...,0]-f[...,1])/r/((m0[0]-m0[1])/m0[0]); q=f[...,2]/r/(m0[2]/m0[0])
+        S=((cc-.62)/.14).clip(0,1)*((pk-.35)/.2).clip(0,1)*(r>24); k,L,st,_=cv2.connectedComponentsWithStats(((S>.5)|(A<.5)).astype('uint8')); out=cv2.dilate((L==1+np.argmax(st[1:,4])).astype('uint8'),np.ones((5,5))); A=A*(1-S*out*(n in SHADOWS))
+        if n=='station-cold-1': A=np.maximum(A,((.86-q)/.08).clip(0,1)*(cc>.9)*(r>70)) # red clay: redder than the table
     keep=np.zeros(A.shape,'uint8')
     for q in KEEP.get(n,()): cv2.fillPoly(keep,[np.array(q,'int32')*2],1); A[keep>0]=1
     for q in DROP.get(n,()): z=np.zeros(A.shape,'uint8'); cv2.fillPoly(z,[np.array(q,'int32')*2],1); A[z>0]=0
@@ -118,6 +150,14 @@ for n in NAMES:
     A=cv2.GaussianBlur(np.minimum(A,cv2.erode(A,np.ones((3,3)))),(0,0),.9); K=np.maximum(A,.3)[...,None]; rgb=np.where(A[...,None]<.985,(p-(1-K)*b)/K,p)
     edge=(cv2.erode((A>.97).astype('uint8'),np.ones((7,7)))==0)[...,None]; dull=np.minimum(rgb[...,:1],np.maximum(rgb[...,1:2],rgb[...,2:3])*1.12); pinkish=(rgb[...,2:3]>rgb[...,1:2]*1.08)&edge; rgb[...,:1]=np.where(pinkish,dull,rgb[...,:1]) # pink light on the rim
     dusk=((1.16-d)/.1).clip(0,1)*((.62-s)/.12).clip(0,1); dusk=(cv2.GaussianBlur(dusk,(0,0),2)*(keep==0))[...,None]; dusk*=n not in HUE+FLOOD+WARM; dusk*=n[:4]!='ship' or n in ('ship-wren-2','ship-drover-3','ship-kestrel-7','ship-tortoise-2','ship-halberd-1'); grey=rgb.mean(-1,keepdims=True)*[.62,.74,.86]; rgb=rgb*(1-dusk)+grey*dusk # undersides that only look pink because of the light from below
+    if n in GLASS:
+        z=np.zeros(A.shape,'uint8')
+        for g in GLASS[n]: cv2.fillPoly(z,[np.array(g,'int32')*2],1)
+        f=cv2.GaussianBlur(p,(0,0),1.2); r=np.maximum(f[...,0],40); ok=(b[...,0]-b[...,1]>25)&(b[...,2]-b[...,1]>8); b=np.where(ok[...,None],b,np.median(b[ok],0)); br=b[...,0]; pk=np.minimum((f[...,2]-f[...,1])/r/((b[...,2]-b[...,1])/br),1.2); cc=(f[...,0]-f[...,1])/r/((b[...,0]-b[...,1])/br); m=(z>0)*((pk+.5)/.2).clip(0,1)*((f[...,0]/br-.45)/.15).clip(0,1)*((cc-.12)/.12).clip(0,1)*(1-((cc-1.12)/.1).clip(0,1))
+        m*=((cv2.blur(m.astype('float32'),(21,21))-.35)/.15).clip(0,1) # not the shine on an apple
+        red=((cc>1.12)&(f[...,0]/br>.5)&(z>0)).astype('uint8'); red=cv2.morphologyEx(cv2.morphologyEx(red,cv2.MORPH_OPEN,np.ones((3,3),'uint8')),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(17,17))) # whole apples, shine and all
+        m=m*(1-red); A=np.maximum(A,red); rgb=np.where(red[...,None]>0,p,rgb)
+        shine=((f.min(-1)-b.min(-1))/(255-b.min(-1))-.08).clip(0,1); A=np.maximum(A,(z>0)*((cc-1.12)/.1).clip(0,1)*(f[...,0]/br>.6)); A=A*(1-m)+m*shine; rgb=rgb*(1-m[...,None])+m[...,None]*np.array([214,236,240])
     if 'goat' in n: rgb=(rgb@[.2,.45,.35])[...,None]*[.96,.99,1.04]
     q=Image.fromarray(np.dstack([rgb.clip(0,255),A*255]).astype('uint8'),'RGBA').filter(ImageFilter.UnsharpMask(1.6,50,2))
     ship=n[:4]=='ship'; q=q.crop(q.split()[3].point(lambda v:255*(v>40)).getbbox()); q.thumbnail((560,560) if n in OTHERS else (720,720) if ship else (960,720),Image.LANCZOS); f=n if not ship or '--all' in sys.argv else 'ship-'+OTHERS[n] if n in OTHERS else n[:-2]
