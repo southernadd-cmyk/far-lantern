@@ -1,1 +1,1 @@
-{ "name": "far-lantern", "version": "1.8.0", "private": true, "type": "module", "description": "Far Lantern: an untimed space trading game for one or two switches.", "scripts": { "test": "node --test \"tests/*.test.mjs\" \"tests/*.test.cjs\"", "check": "node tools/check-browser.cjs" } }
+{ "name": "far-lantern", "version": "1.8.1", "private": true, "type": "module", "description": "Far Lantern: an untimed space trading game for one or two switches.", "scripts": { "test": "node --test \"tests/*.test.mjs\" \"tests/*.test.cjs\"", "check": "node tools/check-browser.cjs" } }

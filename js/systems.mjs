@@ -48,7 +48,7 @@ export const MORE = {
     s: [['Mothball', 1, 'chandelier', 'port', 'Antiques, some of them still running the station.'], ['Old Bones', 2, 'lighthouse', 'mine', 'They dig ice older than the Earth, and tell it so.'], ['In My Day', 0, 'lantern', 'science', 'Historians. Allow plenty of time for a short question.']], p: ['Walnut Shore', 1, 'farm', 'Orchards planted by great-great-grandparents, and still not paid for.'] },
   'Lacaille 8760': { about: 'The brightest of the little red stars, and it does like to be told.', people: 9.6e6,
     b: [['Mirror', 'desert', 0.3, 1.2]],
-    s: [['Best Side', 0, 'chandelier', 'port', 'Tailors, hatters and a queue for the portrait painter.'], ['Flattering Light', 0, 'lantern', 'science', 'Lens makers and dentists.']], p: ['Powder Flats', 0, 'port', 'A market of fine white dust. It gets in the sandwiches.'] },
+    s: [['Best Side', 0, 'chandelier', 'port', 'Tailors, hatters and a queue for the portrait painter.'], ['Flattering Light', 0, 'lantern', 'science', 'Lens makers and dentists.']], p: ['Powder Flats', 0, 'port', 'A market of fine golden dust. It gets in the sandwiches.'] },
   'Kruger 60': { about: 'Two suns circling a bus stop, as far as anyone can tell.', people: 6.8e6,
     b: [['Request Stop', 'rock', 0.1, 0.7], ['Return Fare', 'desert', 0.2, 0.9], ['Terminus', 'ice', 2.4, 1]],
     s: [['The Depot', 0, 'chandelier', 'works', 'Old ferries come here to be mended, or thanked.'], ['Lost Umbrella', 2, 'lighthouse', 'mine', 'Eleven thousand umbrellas, and an ice mine underneath.'], ['Mind the Step', 1, 'lantern', 'mine', 'The step is still there. So is the sign.']], p: ['Ticket Hall', 1, 'works', 'Engine sheds as long as streets, and pigeons nobody ordered.'] },
