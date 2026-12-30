@@ -76,6 +76,7 @@ export const OWN = {
   'Patchwork': 'It looked different before. Another ship has retired, and they have found it a corner.',
   "Reader's Rest": 'It looked different before. That one is out on loan. It is due back on Tuesday.',
   'Sorting Office': 'It looked different before. The old one was posted somewhere by mistake. They are expecting it back.',
+  'Clockmaker': 'It looked different before. They took it apart to see how it worked, and have some pieces over.',
   'Patch and Darn': 'It looked different before. They have let it out at the sides.',
   'Building Blocks': 'It looked different before. It fell down, and this is how it landed.',
   'Inkwell': 'It looked different before. This is the second edition. They have corrected a chimney.',
