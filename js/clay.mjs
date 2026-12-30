@@ -34,6 +34,15 @@ export const TOWN = {
   'Milo Quist': 26, 'Rufus Prior': 26,
   'Gideon Ash': 27, 'Ambrose Cogg': 27, 'Sergeant Bly': 27,
 };
+// Ships and stations modelled in clay. Any other ship is drawn in 3D.
+export const CLAY_SHIPS = ['wren', 'drover', 'heron', 'ox', 'thistle', 'magpie', 'bellwether', 'kestrel', 'firetail', 'tortoise', 'halberd', 'packhorse', 'cathedral'];
+export const STATIONS = ['grey', 'long', 'three', 'telescope', 'castle', 'tether', 'dome', 'island', 'hammer', 'raft', 'spire'];
+// Which picture a port gets: neighbours in one system never share one, and it is the same on every visit.
+export function portPic(system, at, st, body) {
+  const n = hashText('port' + system) + at, flip = hashText('way' + st.name) % 2 === 1, type = body?.type || 'rock';
+  if (st.ground) return n % 2 || type === 'gas' || type === 'lava' ? { name: 'station-legs', flip } : { name: `land-${type}`, station: 'reef', flip };
+  const all = [...STATIONS, 'pier', ...(type === 'ocean' ? ['planet'] : [])], s = all[n % all.length]; return s === 'pier' || s === 'planet' ? { name: `station-${s}`, flip } : { name: `space-${type}`, station: s, flip };
+}
 export const TOWNSFOLK = 36;
 export function lookOf(who) {
   if (PEOPLE.includes(who)) return { kind: 'human', i: PEOPLE.indexOf(who), files: [who] };

@@ -1,0 +1,52 @@
+# Needs numpy, pillow and opencv. python tools/build_stations.py <folder of clay pictures> [names]
+# Cuts the clay stations and ships off their pink backgrounds. All are trimmed, and the ships are turned to point right.
+import os,sys; import numpy as np, cv2; from PIL import Image,ImageFilter
+SRC=sys.argv[1]; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/clay')
+# areas to leave out, such as shadows and crumbs on the floor: outlines in the picture
+DROP={
+ 'station-telescope':[[(0,418),(110,418),(118,446),(170,446),(170,430),(768,430),(768,512),(0,512)]],'station-dome':[[(0,474),(240,474),(256,496),(350,496),(360,474),(768,474),(768,512),(0,512)]],
+ 'station-hammer':[[(0,412),(768,412),(768,512),(0,512)]],'station-raft':[[(0,436),(395,436),(420,450),(425,434),(768,434),(768,512),(0,512)],[(0,0),(768,0),(768,6),(0,6)]],'station-tether':[[(0,505),(768,505),(768,512),(0,512)]],
+ 'station-three':[[(0,372),(490,372),(505,392),(526,392),(530,372),(768,372),(768,512),(0,512)]],'station-long':[[(0,398),(205,398),(208,413),(228,413),(230,398),(432,398),(438,421),(452,421),(455,398),(768,398),(768,512),(0,512)]],'station-island':[[(0,440),(335,440),(345,467),(362,467),(372,440),(768,440),(768,512),(0,512)]],
+ 'station-reef':[[(0,489),(768,489),(768,512),(0,512)]],'ship-wren-2':[[(395,411),(560,404),(622,391),(662,350),(768,300),(768,512),(0,512),(0,372),(128,382),(262,352),(300,384)]]}
+# the undersides of the ships, traced by hand from left to right: what is below the line is shadow
+UNDER={'ship-halberd-1':'0,280 37,272 38,290 48,297 48,310 55,325 70,334 90,337 110,333 120,322 130,316 200,335 275,356 275,365 280,385 295,402 320,410 345,408 362,400 370,388 384,379 400,383 450,397 500,411 550,423 600,434 640,441 650,447 663,446 664,442 710,443 715,432 735,430 735,415 741,408 741,395 768,395',
+ 'ship-drover-3':'0,395 25,392 42,392 50,395 60,420 75,440 95,456 115,457 137,455 138,465 150,472 175,473 190,467 190,457 255,455 260,462 290,460 296,447 318,430 325,425 345,436 375,446 400,449 430,444 465,445 470,455 485,459 492,455 490,440 498,425 505,415 530,425 550,428 600,425 625,435 655,440 660,427 645,416 675,411 700,400 725,375 740,340 768,335',
+ 'ship-packhorse-1':'0,262 45,259 70,278 95,290 108,287 115,288 135,312 200,330 300,353 400,372 500,388 550,390 600,387 650,373 685,353 702,341 720,328 728,310 768,305','ship-cathedral-1':'0,511 768,511',
+ 'ship-ox-6':'0,330 27,320 48,349 58,360 68,375 82,388 102,403 120,408 140,417 200,437 245,455 300,460 345,467 385,467 420,460 450,450 465,438 480,424 487,415 520,424 550,431 590,437 625,433 670,426 695,418 702,406 715,410 722,403 732,392 745,380 768,380',
+ 'ship-thistle-4':'0,440 232,436 240,434 290,418 318,408 345,402 355,409 362,410 378,402 400,397 418,402 402,441 406,448 412,445 440,407 462,404 476,446 482,447 491,405 520,409 533,405 545,428 550,427 553,420 565,430 575,431 590,433 590,424 602,411 625,428 655,432 690,428 712,405 724,370 768,370',
+ 'ship-magpie-1':'0,420 53,415 58,416 70,410 90,401 150,385 205,376 250,366 300,350 345,345 352,353 370,357 378,344 390,350 410,370 400,385 402,389 420,393 440,396 470,408 490,411 507,411 525,418 550,420 565,414 574,403 620,418 680,434 706,438 712,434 768,434',
+ 'ship-bellwether-5':'0,330 10,325 20,350 50,373 100,391 122,398 129,399 131,408 122,414 133,428 143,414 133,408 133,400 200,405 250,407 255,413 290,418 300,428 345,427 388,412 395,422 403,433 418,438 432,430 436,406 470,407 490,411 500,411 500,401 515,394 562,388 568,398 590,408 602,395 604,366 650,334 700,299 735,260 768,258',
+ 'ship-kestrel-7':'0,380 60,360 66,362 90,371 100,376 120,384 150,389 182,391 240,376 300,358 330,350 365,342 395,332 430,325 470,312 500,302 518,295 515,291 550,300 600,314 640,321 655,312 660,300 768,300',
+ 'ship-firetail-2':'0,295 52,291 107,315 145,304 155,320 200,331 215,328 235,350 265,369 285,373 300,371 320,348 350,360 425,386 500,411 600,428 690,436 705,425 715,402 768,400',
+ 'ship-tortoise-2':'0,418 95,418 157,418 222,405 230,417 260,422 305,421 316,412 330,402 377,409 380,436 390,456 430,461 480,459 492,453 515,435 510,420 485,400 530,394 575,382 583,394 602,399 607,409 630,418 675,418 705,402 712,395 768,395'}
+for k,v in UNDER.items(): DROP[k]=[[tuple(map(int,q.split(','))) for q in v.split()]+[(768,512),(0,512)]]
+DROP['ship-magpie-1'].append([(462,281),(500,299),(600,348),(655,386),(700,420),(712,430),(768,430),(768,100),(650,108),(528,207),(524,235),(497,255),(487,271),(464,268)])
+# how dark a pink has to be before it counts as the model's underside and not as shadow on the background
+DEEP={'station-castle':.5,'station-tether':.42,'station-spire':.6,'ship-wren-2':.55}
+NAMES=[v for v in sys.argv[2:] if v!='--all'] or [f'station-{n}' for n in 'grey long three telescope castle tether reef dome island hammer raft spire'.split()]+['ship-'+s for s in 'wren-2 drover-3 heron-2 ox-6 thistle-4 magpie-1 bellwether-5 kestrel-7 firetail-2 tortoise-2 halberd-1 packhorse-1 cathedral-1'.split()]
+def shade(a): # the plain background, worked out from what is left once the model is ignored
+    h,w,_=a.shape; y,x=np.mgrid[0:h,0:w]; u,v=x/w-.5,y/h-.5; P=np.stack([u*0+1,u,v,u*u,v*v,u*v,u**3,v**3,u*u*v,u*v*v,v**4,u**4],-1); near=np.zeros((h,w),bool); near[:,:14]=near[:,-14:]=near[8:22]=True
+    for _ in range(12): B=P@np.linalg.lstsq(P[near],a[near],rcond=None)[0]; near=np.abs(a-B).max(-1)<14
+    return B
+for n in NAMES:
+    im=Image.open(next(f for e in ('.png','.webp') if os.path.exists(f:=os.path.join(SRC,n+e)))).convert('RGB'); a=np.asarray(im).astype(float); H,W=a.shape[:2]; B=shade(a).clip(1,255); size=(W*2,H*2)
+    p=np.asarray(im.resize(size,Image.LANCZOS)).astype(float); b=cv2.resize(B,size)
+    q=cv2.GaussianBlur(p,(0,0),1)/b; s=q.mean(-1); d=np.maximum(q[...,1]/np.maximum(q[...,0],.02),q[...,1]/np.maximum(q[...,2],.02)) # a shadow on pink is a deeper pink; anything else has more green in it than that
+    if n[:4]=='ship': d=np.maximum(d,q[...,2]/np.maximum(q[...,0],.02)*.9) # purple hulls
+    A=((d-1.1)/.14).clip(0,1); A=np.maximum(A,((DEEP.get(n,.68 if n[:4]!='ship' else .22)-s)/.08).clip(0,1))
+    if n in UNDER: A=np.maximum(A,((.84-s)/.06).clip(0,1)); A=np.maximum(A,((.72-q[...,1]/np.maximum(q[...,0],.02))/.1).clip(0,1)*(q[...,0]>.8)) # bright red
+    g=(A>.5).astype('uint8'); k,L,st,_=cv2.connectedComponentsWithStats(1-g)
+    for i in range(1,k): # holes in the model are filled, unless plain background shows through them
+        if st[i,4]<60 or st[i,4]<(200000 if n[:4]=='ship' else 60000) and st[i,0]>0 and st[i,1]>0 and st[i,0]+st[i,2]<W*2 and not ((s[L==i]>.5)&(d[L==i]<1.12)).mean()>.6 or n=='station-reef' and 0<st[i,0]: A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=1
+    for q in DROP.get(n,()): z=np.zeros(A.shape,'uint8'); cv2.fillPoly(z,[np.array(q,'int32')*2],1); A[z>0]=0
+    k,L,st,_=cv2.connectedComponentsWithStats((A>.4).astype('uint8')); big=1+np.argmax(st[1:,4])
+    for i in range(1,k):
+        if i!=big and (n[:4]=='ship' or st[i,4]<90 or st[i,0]<3 or st[i,1]<3 or st[i,0]+st[i,2]>W*2-3 or st[i,1]+st[i,3]>H*2-3): A[cv2.dilate((L==i).astype('uint8'),np.ones((5,5)))>0]=0
+    if n[:4]=='ship': A*=cv2.dilate((L==big).astype('uint8'),np.ones((7,7)))
+    A=cv2.GaussianBlur(np.minimum(A,cv2.erode(A,np.ones((3,3)))),(0,0),.9); K=np.maximum(A,.3)[...,None]; rgb=np.where(A[...,None]<.985,(p-(1-K)*b)/K,p)
+    edge=(cv2.erode((A>.97).astype('uint8'),np.ones((7,7)))==0)[...,None]; dull=np.minimum(rgb[...,:1],np.maximum(rgb[...,1:2],rgb[...,2:3])*1.12); pinkish=(rgb[...,2:3]>rgb[...,1:2]*1.08)&edge; rgb[...,:1]=np.where(pinkish,dull,rgb[...,:1]) # pink light on the rim
+    dusk=((1.16-d)/.1).clip(0,1)*((.62-s)/.12).clip(0,1); dusk=cv2.GaussianBlur(dusk,(0,0),2)[...,None]; dusk*=n[:4]!='ship' or n in ('ship-wren-2','ship-drover-3','ship-kestrel-7','ship-tortoise-2','ship-halberd-1'); grey=rgb.mean(-1,keepdims=True)*[.62,.74,.86]; rgb=rgb*(1-dusk)+grey*dusk # undersides that only look pink because of the light from below
+    q=Image.fromarray(np.dstack([rgb.clip(0,255),A*255]).astype('uint8'),'RGBA').filter(ImageFilter.UnsharpMask(1.6,50,2))
+    ship=n[:4]=='ship'; q=q.crop(q.split()[3].point(lambda v:255*(v>40)).getbbox()); q.thumbnail((720,720) if ship else (960,720),Image.LANCZOS); f=n if not ship or '--all' in sys.argv else n[:-2]
+    if ship and n not in ('ship-wren-2','ship-ox-6','ship-firetail-2','ship-halberd-1','ship-packhorse-1','ship-cathedral-1'): q=q.transpose(Image.FLIP_LEFT_RIGHT)
+    q.save(os.path.join(OUT,f+'.webp'),quality=80,method=5,alpha_quality=85); print(f,q.size,os.path.getsize(os.path.join(OUT,f+'.webp'))//1024,'KB')
