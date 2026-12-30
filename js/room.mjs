@@ -1,0 +1,77 @@
+// The painted rooms: a clay picture filling the stage, with light, dust and small moving things drawn on top.
+// Every place below is in the picture's own terms, 768 across, so it stays put however the picture is trimmed.
+const WIDE = 768, FIRE = '#ff9a3c', LAMP = '#ffc873', COLD = '#cfe6ff';
+// fy: which part to keep when a wide screen trims the top and bottom, 0 the top and 1 the bottom.
+export const ROOMS = {
+  'market-farm': { fy: .25, lights: [[104, 78, 70, LAMP], [261, 98, 80, LAMP], [458, 74, 70, LAMP], [571, 120, 85, LAMP]], dust: ['#e9f7b0', 14] },
+  'market-mine': { fy: .62, lights: [[180, 90, 190, LAMP]], dust: ['#ffdf9a', 26] },
+  'market-works': { fy: .55, lights: [[250, 285, 120, FIRE, 1], [625, 272, 130, FIRE, 1]], dust: ['#ffb45e', 16, -1] },
+  'market-science': { fy: .72, lights: [[405, 80, 190, COLD]], dust: ['#ffffff', 18] },
+  'market-port': { fy: .5, lights: [[50, 155, 75], [127, 155, 60], [214, 165, 50], [250, 176, 40], [529, 180, 45], [604, 182, 55], [709, 167, 80]].map(l => [...l, LAMP]), dust: ['#ffd999', 10] },
+  'market-outpost': { fy: .08, lights: [[418, 120, 150, LAMP]], dust: ['#ffffff', 30, 2] },
+  shipyard: { fy: .62, lights: [[330, 30, 190, LAMP]], dust: ['#ffd999', 16] },
+  gear: { fy: .74, lights: [[414, 66, 240, '#eaf6d8']], dust: ['#fff3cf', 8] },
+  cabin: { fy: .2, high: 502, lights: [[232, 60, 170, COLD]], dust: ['#dff0ff', 12] },
+  standing: { fy: .4, lights: [[384, 30, 260, '#dfe9cf']], dust: ['#f4f0d0', 16], arms: true },
+};
+// Each power's badge, 24 across, and where its banner hangs. The one you are on also lights up over the door.
+const ARMS = { league: ['M12 6v15M8 10h8M12 6a2 2 0 1 0-.01 0M4.500 14c1 5 4.500 7 7.500 7s6.500-2 7.500-7', 66, 215, 1.9], orchard: ['M12 8c-3-3-8-1-8 4 0 5 4 9 6 9 1 0 1-.6 2-.6s1 .6 2 .6c2 0 6-4 6-9 0-5-5-7-8-4zM12 8c0-2 .5-4 2.500-5', 202, 280, 1.25], keepers: ['M12 3v2M8 8h8l1.500 9h-11zM7 20h10M12 10.500c1.800 1.800 1.600 4 0 4s-1.800-2.200 0-4z', 559, 280, 1.25], free: ['M12 3v13M12 5l7 10h-7M10 8l-5 7h5M3 18c2 3 4 3 6 0 2 3 4 3 6 0 2 3 4 3 6 0', 700, 215, 1.9] };
+const DOOR = [380, 238, 3.1];
+
+// Gear on the workbench, modelled from a few lumps of clay in a box 100 across that stands on y = 100.
+const C = { teal: '#3f8f86', brass: '#d29a4a', rust: '#c8603c', cream: '#ecd9b4', dark: '#4b5558', plum: '#8a5570', glass: '#ffd98a' };
+const ITEMS = {
+  lance: a => { a.bar(50, 91, 54, 17, 8, C.dark); a.bar(50, 76, 14, 28, 6, C.brass); a.bar(50, 58, 84, 20, 10, C.teal, -.3); a.ball(88, 46, 12, 14, C.brass); a.ball(91, 45, 6, 8, C.glass); },
+  thunder: a => { a.bar(50, 64, 66, 62, 14, C.rust); a.ball(50, 34, 35, 11, C.cream); a.bar(50, 88, 72, 12, 6, C.brass); a.bar(74, 18, 44, 7, 4, C.dark, -.6); a.ball(56, 30, 8, 7, C.brass); },
+  sunline: a => { a.bar(50, 90, 60, 18, 8, C.dark); a.bar(50, 72, 12, 30, 5, C.brass); a.ball(50, 40, 34, 34, C.brass); a.ball(50, 40, 25, 25, C.glass); a.ball(50, 40, 11, 11, C.rust); },
+  coat: a => { a.lump('M50 6C64 16 78 18 90 18 90 60 76 86 50 100 24 86 10 60 10 18 22 18 36 16 50 6Z', C.teal); a.lump('M50 22C59 29 68 31 76 31 75 58 66 74 50 84 34 74 25 58 24 31 32 31 41 29 50 22Z', C.cream); a.ball(50, 50, 10, 10, C.brass); },
+  plate: a => { a.bar(50, 90, 90, 18, 6, C.dark); a.bar(52, 70, 86, 18, 6, C.brass, .04); a.bar(47, 50, 86, 18, 6, C.teal, -.05); for (const x of [16, 78]) a.ball(x, 50, 4, 4, C.cream); },
+  dart: a => { a.bar(50, 78, 10, 30, 4, C.brass); a.lump('M6 88L26 62 34 74 24 96Z', C.rust); a.bar(48, 60, 72, 20, 10, C.cream, -.6); a.ball(78, 39, 12, 12, C.rust); a.bar(50, 93, 40, 12, 5, C.dark); },
+  tinsel: a => { a.lump('M28 40L72 40 64 98 36 98Z', C.plum); a.ball(50, 40, 25, 9, C.dark); for (const [x, y, c] of [[30, 20, 'glass'], [44, 8, 'rust'], [56, 24, 'cream'], [70, 10, 'teal'], [80, 28, 'glass'], [18, 34, 'cream']]) a.ball(x, y, 5, 5, C[c]); },
+  scope: a => { for (const r of [-.35, 0, .35]) a.bar(50 - r * 48, 76, 6, 50, 3, C.dark, r); a.bar(46, 46, 62, 20, 8, C.brass, -.35); a.bar(78, 34, 22, 28, 8, C.teal, -.35); a.ball(88, 30, 6, 12, C.glass); },
+  scoop: a => { a.bar(68, 36, 9, 72, 4, C.brass, .6); a.lump('M6 56C20 62 44 62 60 52 62 82 46 98 28 96 12 94 4 78 6 56Z', C.teal); a.ball(33, 57, 26, 7, C.dark); },
+  cabin: a => { a.bar(50, 66, 88, 66, 12, C.teal); a.ball(68, 56, 15, 15, C.brass); a.ball(68, 56, 10, 10, C.glass); a.bar(34, 82, 44, 14, 6, C.rust); a.ball(20, 72, 9, 7, C.cream); },
+  drill: a => { a.lump('M4 62L40 46 40 78Z', C.dark); a.bar(60, 62, 46, 34, 12, C.rust); a.bar(70, 84, 16, 30, 7, C.teal, -.2); a.ball(56, 40, 9, 8, C.brass); },
+  digger: a => { a.bar(48, 88, 72, 20, 10, C.dark); for (const x of [24, 48, 72]) a.ball(x, 88, 7, 7, C.brass); a.bar(42, 60, 44, 36, 10, C.brass); a.ball(42, 54, 9, 9, C.glass); a.bar(76, 48, 8, 44, 4, C.teal, .8); a.ball(91, 38, 9, 11, C.rust); a.bar(24, 32, 5, 24, 2, C.cream); },
+  locker: a => { a.bar(50, 78, 90, 42, 8, C.dark); a.bar(50, 52, 92, 14, 6, C.brass, -.12); a.bar(50, 80, 60, 22, 5, C.plum); a.ball(50, 80, 5, 5, C.brass); },
+  wick: a => { a.bar(50, 90, 60, 18, 8, C.brass); a.bar(50, 60, 22, 56, 9, C.cream); a.lump('M50 2C64 18 62 34 50 36 38 34 36 18 50 2Z', C.rust); a.lump('M50 14C57 22 56 32 50 33 44 32 43 22 50 14Z', C.glass); },
+  boat: a => { a.lump('M4 60L96 60C92 88 76 98 50 98 24 98 8 88 4 60Z', C.rust); a.bar(50, 60, 94, 10, 5, C.cream); a.bar(50, 34, 6, 46, 3, C.dark); a.lump('M55 14L82 50 55 50Z', C.cream); },
+};
+function clay(c) {
+  // Lit from the strip light above: a rounded edge, a soft sheen, a darker underside and a few thumb marks.
+  const lump = (p, col) => {
+    c.fillStyle = col; c.fill(p); c.save(); c.clip(p); const g = c.createLinearGradient(35, 0, 65, 100); g.addColorStop(0, '#fff4'); g.addColorStop(.4, '#fff0'); g.addColorStop(1, '#140804a0'); c.fillStyle = g; c.fillRect(-20, -20, 140, 140);
+    for (const [w, a] of [[13, '1c'], [8, '2c'], [4, '55']]) { c.strokeStyle = '#1c0c06' + a; c.lineWidth = w; c.stroke(p); } c.save(); c.translate(1.6, 3); c.strokeStyle = '#fff2d840'; c.lineWidth = 1.6; c.stroke(p); c.restore();
+    for (let i = 0; i < 26; i++) { const u = Math.sin(i * 91.7) * 9e3, v = Math.sin(i * 47.3) * 7e3; c.fillStyle = i % 2 ? '#fff1' : '#2a100824'; c.beginPath(); c.ellipse((u - Math.floor(u)) * 100, (v - Math.floor(v)) * 100, 5 + i % 4, 1.6 + i % 3, i, 0, 7); c.fill(); } c.restore();
+  };
+  return { lump: (d, col) => lump(new Path2D(d), col), ball(x, y, rx, ry, col) { const p = new Path2D(); p.ellipse(x, y, rx, ry, 0, 0, 7); lump(p, col); }, bar(x, y, w, h, r, col, turn = 0) { const a = new Path2D(), p = new Path2D(); a.roundRect(-w / 2, -h / 2, w, h, r); p.addPath(a, new DOMMatrix().translate(x, y).rotate(turn * 57.3)); lump(p, col); } };
+}
+export const HAS_MODEL = Object.keys(ITEMS), drawModel = (c, id) => ITEMS[id](clay(c));
+
+export function createRoom(stage) {
+  const img = document.createElement('img'), air = document.createElement('canvas'), c = air.getContext('2d'); img.id = 'room'; air.id = 'air'; img.alt = ''; img.draggable = false; img.hidden = air.hidden = true; air.setAttribute('aria-hidden', 'true'); stage.append(img, air);
+  let name = null, spec = null, item = null, on = null, turn = 0; const ahead = new Set(), url = n => `assets/rooms/${n}.webp`;
+  const off = () => { name = null; img.hidden = air.hidden = true; stage.classList.remove('room'); };
+  return {
+    get on() { return !!name; },
+    fetch(list) { for (const n of list) if (!ahead.has(n)) { ahead.add(n); new Image().src = url(n); } },
+    // Resolves false if the picture could not be had, so the caller can show something else.
+    show(n, args = {}) {
+      item = args.item || null; on = null; if (n === name) return Promise.resolve(true); const mine = ++turn; name = n; spec = ROOMS[n]; const p = new Image(); p.src = url(n);
+      return p.decode().then(() => { if (mine !== turn) return true; img.src = p.src; img.style.objectPosition = `50% ${spec.fy * 100}%`; img.hidden = air.hidden = false; stage.classList.add('room'); return true; }, () => { if (mine !== turn) return true; off(); return false; });
+    },
+    hide() { turn++; off(); }, look(id) { on = id; },
+    draw(t, still) {
+      const w = air.clientWidth, h = air.clientHeight; if (!w || !h) return; if (still) t = 6; const ratio = Math.min(devicePixelRatio || 1, 1.6), W = Math.round(w * ratio), H = Math.round(h * ratio); if (air.width !== W || air.height !== H) { air.width = W; air.height = H; }
+      const high = spec.high || 512, k = Math.max(w / WIDE, h / high); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(k * ratio, 0, 0, k * ratio, (w - WIDE * k) / 2 * ratio, (h - high * k) * spec.fy * ratio);
+      if (item && ITEMS[item] || ITEMS[on]) { const s = 1.05; c.save(); c.translate(315 - 50 * s, 408 - 100 * s); c.scale(s, s); c.fillStyle = '#1a0c0666'; c.beginPath(); c.ellipse(54, 99, 52, 8, 0, 0, 7); c.fill(); drawModel(c, ITEMS[on] ? on : item); c.restore(); }
+      if (spec.arms) { c.lineCap = c.lineJoin = 'round'; const badge = ([d, x, y, s], lit) => { c.save(); c.translate(x - 12 * s, y - 12 * s); c.scale(s, s); const p = new Path2D(d); c.strokeStyle = '#3a130c'; c.lineWidth = 3.4; c.stroke(p); c.strokeStyle = lit ? '#fff1c4' : '#e8c79a'; c.lineWidth = 1.9; c.stroke(p); c.restore(); }; for (const id in ARMS) badge(ARMS[id], id === on); if (ARMS[on]) { const [x, y, s] = DOOR; c.fillStyle = '#5b2a1eee'; c.strokeStyle = '#d9a35a'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, 56, 0, 7); c.fill(); c.stroke(); badge([ARMS[on][0], x, y, s], true); } }
+      c.globalCompositeOperation = 'lighter'; // slow, small changes of light: nothing here flashes
+      const glow = (x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, '#0000'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
+      spec.lights.forEach(([x, y, r, col, fire], i) => glow(x, y, r, col, fire ? .26 + .07 * Math.sin(t * 2.3 + i * 2) + .04 * Math.sin(t * 3.7 + i) : .2 + .045 * Math.sin(t * .7 + i * 1.7)));
+      if (ARMS[on] && spec.arms) glow(ARMS[on][1], ARMS[on][2], 130, LAMP, .4);
+      const [col, n, way = 0] = spec.dust; c.fillStyle = col; for (let i = 0; i < n; i++) { const a = Math.sin(i * 127.1) * 43758.5, b = Math.sin(i * 311.7) * 24634.6, u = a - Math.floor(a), v = b - Math.floor(b), fall = way === 2 ? 14 + 10 * u : way ? -9 - 9 * u : 2 + 3 * u, x = (u * 900 + t * (way === 2 ? 5 : 3) + 14 * Math.sin(t * .3 + i)) % 800 - 16, y = ((v * 540 + t * fall) % 540 + 540) % 540 - 14; c.globalAlpha = .28 + .22 * Math.sin(t * .5 + i * 2.4); c.beginPath(); c.arc(x, y, way === 2 ? 1.2 + 1.5 * v : .8 + 1.1 * v, 0, 7); c.fill(); }
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    },
+  };
+}
