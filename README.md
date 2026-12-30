@@ -1,8 +1,29 @@
 # Far Lantern
 
-An original, untimed space trading game for one or two switches (Space and Enter), with speech.
+An original, untimed space trading and exploration game for one or two switches, with optional speech. Inherit your aunt Ottoline's little ship, the Wren, and set off to trade, take jobs and meet the inhabitants of a vast galaxy. In development.
 
-Play: https://southernadd-cmyk.github.io/far-lantern/ or from the [Switch Game Hub](https://southernadd-cmyk.github.io/switch/).
+[Play Far Lantern](https://southernadd-cmyk.github.io/far-lantern/) · Play through the [Switch Game Hub](https://southernadd-cmyk.github.io/switch/) for shared access settings and individual local player progress.
+
+## Your journey
+
+- Visit a market and use **Where to sell** to compare prices and find a profitable route; buy fuel, improve equipment and trade up to new ships.
+- Take parcel, passenger, search and pirate-hunting jobs from the Notice board. Use direct destination choices or the star map to plan a multi-jump course; your autopilot flies and docks for you.
+- Explore settlements, earn permits, mine asteroid belts, smuggle cargo and build relationships with the powers. Choices, odds and consequences are presented before you act.
+- Follow the authored story or travel freely. Keep mementos earned along the way; places can remember your actions. Fights pause after orders, and if you lose, a tow brings you home so the journey can continue.
+
+## Switch access and saves
+
+| Mode | Controls |
+| --- | --- |
+| One switch | Wait for the highlight, then press your switch to choose. |
+| Two switches | Next switch moves the highlight; Select switch chooses. Holding Next to go backwards is optional. |
+| Pointer / touch | Click or tap a choice. |
+
+Use the title or Logbook → Settings to change scanning mode and speed, speech, music, sound effects and moving pictures. The Hub passes supported scan, speech and display preferences, including larger text, highlight colour, high contrast and reduced motion; an explicit in-game movement choice takes precedence over the inherited motion preference. For one-switch play, configure the switch to choose (Select) and verify it in Hub calibration. The game is untimed even when steering manually.
+
+The journey and settings are saved locally. Choose **Carry on** to resume; starting a new journey asks before replacing the current one. From Logbook choose Title screen, then Exit game to return to the Hub. Hub profiles keep their journeys and game preferences separate; standalone progress is not automatically imported. These are local browser saves, not online accounts, and clearing browser storage can remove progress. The [Hub accessibility guide](https://github.com/southernadd-cmyk/switch/blob/main/accessibility.md) explains the shared control and save conventions. Browser tests use keyboard-equivalent switch presses; this documentation update does not establish physical-device access or WCAG conformance.
+
+## The galaxy and source files
 
 - About 67 billion star systems, each worked out from its address and the same on every visit. 65 real stars sit in their true places.
 - 65 special jobs, one for every real star (`js/local.mjs`, `js/local-more.mjs`). Each can be done once, in one to three stops, with no last day.
