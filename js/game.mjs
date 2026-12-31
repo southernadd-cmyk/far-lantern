@@ -40,7 +40,7 @@ function highlight({ items: list, index, braked }) {
   // viewport, reveal the active choice without another switch press.
   if (active) { const box = active.getBoundingClientRect(); if (box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth) active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }); }
   game.classList.toggle('braked', braked); $('help').textContent = C.helpLine(setup(), { parked: scan.state?.parked, braked });
-  const id = it ? it.look ?? null : null; if (id !== looked) { looked = id; (room.on ? room : scene)?.look(id); if (room.on && guest) scene?.look(id); }
+  const id = it ? it.look ?? null : null; if (id !== looked) { looked = id; markTile(id); (room.on ? room : scene)?.look(id); if (room.on && guest) scene?.look(id); }
 }
 const byTouch = on => { if (touch !== on) { touch = on; help(); } };
 addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; sound.wake(); if (scan.keyDown(e.code, e.repeat)) { e.preventDefault(); byTouch(false); } });
@@ -48,7 +48,7 @@ addEventListener('keyup', e => { if (scan.keyUp(e.code)) e.preventDefault(); });
 addEventListener('blur', () => scan.clearKeys()); document.addEventListener('visibilitychange', () => { scan.visibility(); sound.hidden(document.hidden); }); addEventListener('pointerup', () => sound.wake());
 
 // A painted room covers the 3D view, and shows even where there is no 3D. If its picture will not load, the 3D view it stands in for comes back.
-let guest = null; const room = createRoom($('stage'), (who, berth, stock) => { guest = who || berth || stock; if (stock) scene?.show('keepsakes', stock); if (who) scene?.show('guest', { who }); if (berth) scene?.show('moored', berth); return !!scene; }), seen = () => { $('stage').hidden = !scene && !room.on; };
+let guest = null; const room = createRoom($('stage'), (who, berth, stock) => { guest = who || berth || stock; if (stock) scene?.show('keepsakes', stock); if (who) scene?.show('guest', { who }); if (berth) scene?.show('moored', berth); return !!scene; }), seen = () => { $('stage').hidden = tray.hidden && !scene && !room.on; };
 // The same scenes in clay: which painted sky or port, and what happens in front of it. Null for the few that are still drawn in 3D.
 const kindOfWorld = (body, sys) => body?.type || WORLDS[hashText('sky' + sys?.name) % WORLDS.length], portOf = (sys, st, body) => portPic(sys.name, Math.max(0, detail(sys.id).stations.findIndex(x => x.name === st.name)), st, body, g?.trips || 0);
 const landOf = b => b.type === 'garden' ? 'land-bushes' : b.type === 'ocean' ? 'land-volcano' : b.type === 'rock' && b.seed % 3 ? ['land-pebbles', 'land-pink'][b.seed % 3 - 1] : b.type === 'desert' && b.seed % 2 ? 'land-mushrooms' : `land-${b.type}`;
@@ -71,7 +71,42 @@ const CLAY = {
 };
 // A voyage is several of them in a row; each shows when its turn comes.
 let voyage = null; function sailOn() { const v = voyage; if (!v) return; const all = v.parts.reduce((a, q) => a + q[2], 0); let at = v.progress() * all, i = 0; while (i < v.parts.length - 1 && at >= v.parts[i][2]) at -= v.parts[i++][2]; if (i === v.i) return; const go = i, before = v.parts.slice(0, i).reduce((a, q) => a + q[2], 0); v.i = i; const [n, a, secs] = v.parts[i]; room.show(...(p => [p.name, p])(CLAY[n]({ ...a, progress: () => Math.max(0, Math.min(1, (v.progress() * all - before) / secs)) }))).then(ok => { if (!ok && voyage === v && v.i === go) { voyage = null; scene?.show('voyage', v); } seen(); }); }
+// Static renders of the same models, in a 9 by 8 sheet of 128px squares.
+// Keep the order independent of job completion and future catalogue additions.
+const tiles = 's2 s3 s4 s7 s9 s11 s99 tea bedtime hum biscuit overdue night letters screw invite hats teapot blank returned afteryou cheese toldyou dragon captain triangle trumpet weekend soup north thanks tenth nap rota debt regatta match kettle pip fence birthday portrait stop ghost shout coats mend first jumper chess shade story fall ages flare spin critic curtain peacock hay silence storm jam butter plaque clock bull crown window steer chair dark'.split(' ');
+const tray = document.createElement('div');
+tray.id = 'tray';
+tray.hidden = true;
+tray.setAttribute('aria-hidden', 'true'); // the menu and description already speak each item
+$('stage').append(tray);
+let currentShelf = null;
+function flatShelf({ things = [], close }) {
+  room.hide();
+  tray.hidden = false;
+  tray.classList.toggle('close', !!close);
+  tray.replaceChildren(...things.map(k => {
+    const tile = document.createElement('span'), i = tiles.indexOf(k.id);
+    tile.dataset.item = k.id;
+    if (i >= 0) tile.style.backgroundPosition = (i % 9 * 100 / 8) + '% ' + (Math.floor(i / 9) * 100 / 7) + '%';
+    else tile.textContent = k.name[0];
+    return tile;
+  }));
+  markTile(looked);
+  seen();
+}
+function markTile(id) {
+  if (!tray.hidden) for (const tile of tray.children) tile.classList.toggle('raised', tile.dataset.item === id);
+}
+let lost = false;
+$('view').addEventListener('webglcontextlost', () => {
+  lost = true;
+  if (currentShelf) flatShelf(currentShelf);
+});
+$('view').addEventListener('webglcontextrestored', () => { lost = false; });
 const picture = (name, args) => { looked = null; drew = 0; voyage = null;
+  currentShelf = name === 'shelf' ? args : null;
+  tray.hidden = true;
+  if (currentShelf && (!scene || lost)) return flatShelf(args);
   if (name === 'voyage') { voyage = { ...args, i: -1 }; const ps = args.parts.map(([n, a]) => CLAY[n]({ ...a, progress: () => 0 })); room.fetch(ps.map(p => p.name)); room.ready(ps.flatMap(p => [p.station && `station-${p.station}`, p.world && `planet-${p.world}`])); sailOn(); score(name, args); return seen(); }
   const own = CLAY[name]?.(args); if (own) { room.show(own.name, own).then(ok => { if (!ok) scene?.show(name, args); seen(); }); score(name, args); return seen(); } if (!scene && name === 'yard') { name = 'room'; args = { name: 'shipyard' }; } if (!scene && name === 'tale') { name = 'room'; args = { name: args.at || 'story' }; } if (name === 'room') { room.show(args.name, args).then(ok => { if (!ok && args.or) scene?.show(...args.or); seen(); }); if (args.or) score(...args.or); } else { room.hide(); scene?.show(name, args); score(name, args); } seen(); };
 // Which tune belongs to a picture. Maps and lists keep whatever is playing.
@@ -377,6 +412,6 @@ try { scene = createScene($('view'), $('tag')); } catch { seen(); } // no 3D her
 function frame(ms) {
   requestAnimationFrame(frame); sound.duck(voice.enabled && !!window.speechSynthesis?.speaking); const dt = Math.min(.1, (ms - last) / 1000); last = ms;
   if (trip && !trip.done) { sound.engine(.25 + .75 * Math.sin(Math.min(1, trip.p) * Math.PI) ** .6); trip.p = Math.min(1, trip.p + dt * trip.rate * trip.fast); if (trip.p >= 1) trip.finish(); }
-  if (still && ms - drew < 200) return; drew = ms; sailOn(); if (room.on) { room.draw(ms / 1000, still); if (guest) scene?.draw(ms / 1000, still); } else scene?.draw(ms / 1000, still);
+  if (still && ms - drew < 200) return; drew = ms; sailOn(); if (!tray.hidden) return; if (room.on) { room.draw(ms / 1000, still); if (guest) scene?.draw(ms / 1000, still); } else scene?.draw(ms / 1000, still);
 }
 title(); requestAnimationFrame(frame); window.farLantern = { get sound() { return sound.state; } }; // for tests
