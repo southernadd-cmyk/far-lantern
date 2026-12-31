@@ -7,7 +7,7 @@ An original, untimed space trading and exploration game for one or two switches,
 ## Your journey
 
 - Visit a market and use **Where to sell** to compare prices and find a profitable route; buy fuel, improve equipment and trade up to new ships.
-- Take parcel, passenger, search and pirate-hunting jobs from the Notice board. Use direct destination choices or the star map to plan a multi-jump course; your autopilot flies and docks for you.
+- Take parcel, passenger, search and pirate-hunting jobs from the Notice board. Use direct destination choices or the star map to plan a multi-jump course; your autopilot flies and docks for you. Before accepting parcel, passenger or quiet deliveries, select **Route forecast** for estimated jumps, arrival and deadline margin, fuel stops, expected payout and cash gain after planned fuel payments and crew wages. The estimate uses current permits, ship and reserves; it assumes clear sailing and excludes other jobs, equipment, repairs and encounters.
 - Explore settlements, earn permits, mine asteroid belts, smuggle cargo and build relationships with the powers. Choices, odds and consequences are presented before you act.
 - Follow the authored story or travel freely. Keep mementos earned along the way; places can remember your actions. Fights pause after orders, and if you lose, a tow brings you home so the journey can continue.
 

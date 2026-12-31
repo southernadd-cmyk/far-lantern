@@ -7,6 +7,7 @@ import { about, aboutSystem } from './after.mjs';
 import { createScene } from './scene.mjs';
 import * as R from './rules.mjs';
 import * as A from './adventure.mjs';
+import * as Q from './forecast.mjs';
 import * as L from './local.mjs';
 import * as K from './keepsakes.mjs';
 import { hashText, system, detail, dist, within, scatter, nearest, route, real, starWords, STARWORDS, CORE } from './galaxy.mjs';
@@ -293,7 +294,29 @@ const facesPic = (l, other) => l.length ? ['tale', { who: l[0][1], faces: Object
 // The cork board shows the same six notices as the page of choices.
 const boardPic = (l, page, other) => { const p = page % (Math.ceil(l.length / 6) || 1), here = l.slice(p * 6, p * 6 + 6); return ['room', { name: 'notice-board', notes: here.map(j => ({ id: j.id, who: j.who, special: j.kind === 'local' })), or: facesPic(here.map(j => [j.id, j.who]), other) }]; };
 const jobPlace = j => ({ sys: j.sys, at: j.at ?? (j.body === undefined ? undefined : 'b' + j.body) });
-function job(j, from, news = '') { const mine = g.jobs.includes(j), why = mine ? '' : A.cannot(g, j), [name, words] = JOB[j.kind](j); show(name, `${news ? news + ' ' : ''}${words} ${j.kind === 'local' ? '' : F.about(j.who)}Pays ${num(j.pay)} marks. ${j.kind === 'local' ? 'There is no last day.' : by(j)} ${why}`, [!mine && !why && { id: 'take', label: 'Take the job', activate() { A.take(g, j); sound.play('job'); save(); job(j, () => board(), 'The job is yours.'); } }, mine && heading(jobPlace(j)), j.sys !== g.sys && { id: 'where', label: 'Show me where', note: 'Star map and courses', activate: () => star(j.sys, () => job(j, from)) }, mine && L.here(g) === j && { id: 'now', label: 'Do it now', note: 'You are in the right place', activate: () => errand(j) }, mine && { id: 'drop', label: 'Give it up', note: j.kind === 'local' ? 'It goes back on the board' : 'Someone else can do it', activate() { g.jobs.splice(g.jobs.indexOf(j), 1); save(); logbook(); } }, back(from)], { pic: personPic(j.who, 'crew') }); }
+function job(j, from, news = '', keep = null) { const mine = g.jobs.includes(j), why = mine ? '' : A.cannot(g, j), [name, words] = JOB[j.kind](j), estimate = Q.estimateDelivery(g,j); show(name, `${news ? news + ' ' : ''}${words} ${j.kind === 'local' ? '' : F.about(j.who)}Pays ${num(j.pay)} marks. ${j.kind === 'local' ? 'There is no last day.' : by(j)} ${why}`, [!mine && !why && { id: 'take', label: 'Take the job', activate() { A.take(g, j); sound.play('job'); save(); job(j, () => board(), 'The job is yours.'); } }, mine && heading(jobPlace(j)), estimate && { id: 'forecast', label: 'Route forecast', note: estimate.possible ? many(estimate.jumps, 'jump') + ', about ' + many(estimate.days, 'day') : 'Check the route', activate: () => jobForecast(j, estimate, () => job(j, from, news, 'forecast')) }, j.sys !== g.sys && { id: 'where', label: 'Show me where', note: 'Star map and courses', activate: () => star(j.sys, () => job(j, from)) }, mine && L.here(g) === j && { id: 'now', label: 'Do it now', note: 'You are in the right place', activate: () => errand(j) }, mine && { id: 'drop', label: 'Give it up', note: j.kind === 'local' ? 'It goes back on the board' : 'Someone else can do it', activate() { g.jobs.splice(g.jobs.indexOf(j), 1); save(); logbook(); } }, back(from)], { pic: personPic(j.who, 'crew'), keep }); }
+// An optional estimate, with separate travel and cash pages to avoid loading
+// more information into the contract or adding compulsory scan choices.
+function jobForecast(j,q,from,page=0) {
+  if(!q.possible)return show('Route forecast',q.reason,[back(from)],{pic: personPic(j.who,'crew')});
+  const timing=q.margin<0?many(-q.margin,'day')+' late. Half pay.':q.margin===0?'Arrives on the last day. Full pay.':many(q.margin,'day')+' to spare. Full pay.';
+  const gain=q.net<0?'Cash loss: '+num(-q.net)+' marks.':'Cash gain: '+num(q.net)+' marks.';
+  const pages=[
+    {title:'Route forecast',text:many(q.jumps,'jump')+', about '+many(q.days,'day')+'. Arrive day '+num(q.arrival+1)+'. Due day '+num(j.due+1)+'. '+timing+' Estimate assumes clear sailing, the planned stops and no detours.'},
+    {title:'Costs and pay',text:'Delivery pay '+num(q.pay)+' marks. Fuel payments '+num(q.spent)+'. Crew wages '+num(q.wages)+'. '+gain+' Uses '+q.used.toFixed(1)+' fuel (about '+num(Math.ceil(q.used*R.FUEL))+' marks at station rates). Cash estimate excludes fuel already aboard, gear, other jobs, repairs and trouble.'}
+  ];
+  for(let i=0;i<q.stops.length;i+=2)pages.push({title:'Fuel stops',text:q.stops.slice(i,i+2).map(x=>{
+    const place=system(x.sys).name;
+    return x.kind==='station'?'Fill up at '+detail(x.sys).stations[x.at].name+', '+place+': '+num(x.cost)+' marks.':x.kind==='ice'?'Gather ice in '+place+': free, takes time.':'Call the fuel boat in '+place+': '+num(x.cost)+' marks, 10 days.';
+  }).join(' ')});
+  const p=pages[page];
+  show(p.title,p.text,[
+    page+1<pages.length&&{id:'next',label:page===0?'Costs and pay':'Next fuel stops',activate:()=>jobForecast(j,q,from,page+1)},
+    page>0&&{id:'previous',label:'Previous page',activate:()=>jobForecast(j,q,from,page-1)},
+    back(from,'Back to job')
+  ],{pic:personPic(j.who,'crew')});
+}
+
 function jobs(page = 0) { show('My jobs', g.jobs.length ? 'Choose a job to see it again, or to set a course.' : 'You have no jobs. Look at the Notice board in any station.', [...paged(g.jobs.map(j => ({ id: j.id, look: j.id, label: JOB[j.kind](j)[0], note: `${num(j.pay)} marks. ${farOff(j)}`, activate: () => job(j, () => jobs(page)) })), page, jobs), back(() => logbook())], g.jobs.length ? { pic: boardPic(g.jobs, page, null) } : { pic: cabinPic }); }
 function standing() { const l = Object.entries(A.POWERS).map(([k, p]) => ({ id: k, look: k, label: p.name, note: k === 'free' ? 'Trusts nobody, likes everybody' : `${A.rankName(g, k)}${g.fines[k] ? `. You owe ${num(g.fines[k])}` : ''}`, activate() { const t = `${p.about} ${p.bans.length ? `They ban ${p.bans.map(b => GOOD(b).toLowerCase()).join(', ')}.` : 'They ban nothing.'}`; $('text').textContent = t; speech.speak(t); scan.update(items, { focusId: k }); } })); show('Standing', 'Three powers share the settled stars, and the Free Harbours belong to none of them.', [...l, back(() => logbook())], { pic: ['room', { name: 'standing' }] }); }
 
