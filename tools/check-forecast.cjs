@@ -31,7 +31,25 @@ async function layout(page){
     localStorage.setItem('far-lantern-prefs',JSON.stringify({still:true,voice:{enabled:false},sound:{music:0,fx:0},scan:{mode:auto?'auto':'manual',interval:1000,parking:'off',wait:false,filter:50}}));
    },{g,auto});
    await page.goto(URL);const go=id=>choose(page,id,auto),raw=()=>page.evaluate(()=>localStorage.getItem('far-lantern-run'));
-   await go('go');await go('board');await go(job.id);
+   await go('go');
+   const originalTrade=await raw(), trades=Q.bestTradeForecasts(JSON.parse(originalTrade)),ti=trades.findIndex(o=>o.sys!==g.sys),t=trades[ti];assert.ok(ti>=0&&t.spent&&t.wages);
+   await go('market');await go('best');await layout(page);
+   assert.match(await page.textContent('#text'),/Prices are today’s quotes/);
+   assert.match(await page.locator('[data-id=t'+ti+']').innerText(),new RegExp(t.net+' net profit'));
+   await go('t'+ti);await layout(page);
+   assert.match(await page.locator('[data-id=all]').innerText(),new RegExp('Buy '+t.quantity+' tonnes'));
+   await go('trade-forecast');await layout(page);
+   assert.match(await page.textContent('#title'),/Trade forecast/);
+   assert.match(await page.textContent('#text'),new RegExp('Estimated '+t.net+' net profit'));
+   assert.match(await page.textContent('#text'),new RegExp('Fuel used valued at '+t.fuelValue+' marks'));
+   await go('next');await layout(page);
+   assert.match(await page.textContent('#text'),new RegExp('Planned fuel payments '+t.spent+' marks'));
+   assert.match(await page.textContent('#text'),new RegExp('Cash result: '+t.cashGain+' marks gain'));
+   await go('next');await layout(page);
+   assert.match(await page.textContent('#text'),/Fill up at/);
+   await go('back');await go('back');await go('back');await go('back');
+   assert.equal(await raw(),originalTrade,'Browsing trade advice must not purchase or travel');
+   await go('board');await go(job.id);
    const original=await raw();
    const forecast=page.locator('[data-id=forecast]');
    assert.match(await forecast.textContent(),new RegExp(q.jumps+' jumps, about '+q.days+' days'));
@@ -56,5 +74,18 @@ async function layout(page){
    console.log(width+'x'+height+': '+(auto?'one':'two')+' switch route, money, refuel stops, read-only forecast and acceptance');
    await ctx.close();
   }
+  // The planned buy itself is still a separate choice; travel must not start automatically.
+  const ctx=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce'}),page=await ctx.newPage();
+  await page.addInitScript(g=>{localStorage.setItem('far-lantern-run',JSON.stringify(g));localStorage.setItem('far-lantern-prefs',JSON.stringify({still:true,voice:{enabled:false},sound:{music:0,fx:0},scan:{mode:'manual',parking:'off',wait:false,filter:50}}));},g);
+  await page.goto(URL);const go=id=>choose(page,id,false),raw=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('far-lantern-run')));
+  await go('go');const before=await raw(), trades=Q.bestTradeForecasts(before),i=trades.findIndex(o=>o.sys!==before.sys),t=trades[i];
+  await go('market');await go('best');await go('t'+i);await go('all');
+  await page.locator('[data-id=goto]').waitFor();const bought=await raw();
+  assert.equal(bought.money,before.money-t.cost);
+  assert.equal(bought.hold[t.good].n,t.quantity);
+  for(const k of ['sys','at','day','fuel'])assert.equal(bought[k],before[k],'Purchase changed '+k+' before chosen travel');
+  assert.match(await page.locator('[data-id=goto]').innerText(),/Fills the tank first/);
+  console.log('Suggested load purchased; valid direct onward route offered without auto-travel');
+  await ctx.close();
  }finally{if(browser)await browser.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
