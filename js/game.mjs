@@ -34,7 +34,11 @@ const setup = () => ({ auto: scanPrefs.mode === 'auto', brake: scanPrefs.brake, 
 function display(d) { game.dataset.mark = d.highlight || 'yellow'; game.classList.toggle('contrast', !!d.highContrast); game.classList.toggle('large', !!d.largeText); if (typeof d.reducedMotion === 'boolean' && saved.still === undefined) still = d.reducedMotion; }
 function help() { $('help').textContent = C.helpLine(setup(), { parked: scan.state.parked, braked: scan.state.braked }); }
 function highlight({ items: list, index, braked }) {
-  const it = list[index]; for (const b of $('menu').children) b.classList.toggle('sel', b.dataset.id === it?.id);
+  const it = list[index]; let active = null;
+  for (const b of $('menu').children) { const selected = b.dataset.id === it?.id; b.classList.toggle('sel', selected); if (selected) active = b; }
+  // Normal play fits a single screen. At enlarged text or a very small
+  // viewport, reveal the active choice without another switch press.
+  if (active) { const box = active.getBoundingClientRect(); if (box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth) active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }); }
   game.classList.toggle('braked', braked); $('help').textContent = C.helpLine(setup(), { parked: scan.state?.parked, braked });
   const id = it ? it.look ?? null : null; if (id !== looked) { looked = id; (room.on ? room : scene)?.look(id); if (room.on && guest) scene?.look(id); }
 }
@@ -78,11 +82,20 @@ function fill() {
 }
 function show(title, text, list, { pic, keep = null } = {}) {
   trip = null; sound.duck(false); if (pic) picture(...pic); $('title').textContent = title; $('text').textContent = text; gauges();
-  items = list.filter(Boolean).map(it => ({ ...it, activate() { sound.play('tap'); it.activate(); }, speak: it.note ? `${it.label}. ${it.note}` : it.label })); fill(); sound.engine(0); scan.open(items, { keepId: keep, say: `${title}. ${text}` });
+  items = list.filter(Boolean).map(it => ({ ...it, activate() { sound.play('tap'); it.activate(); }, speak: it.note ? `${it.label}. ${it.note}` : it.label })); fill(); if (window.scrollY > 0) window.scrollTo(0, 0); sound.engine(0); scan.open(items, { keepId: keep, say: `${title}. ${text}` });
 }
 function gauges() {
   const on = !!g && game.dataset.playing === '1'; $('gauges').hidden = !on; $('place').textContent = on ? [aloft ? 'In flight' : R.docked(g) && 'Docked', $('title').textContent !== R.here(g).name && R.here(g).name].filter(Boolean).join(', ') : ''; if (!on) return;
-  const F = g.event?.fight, foe = F && A.target(g); $('gauges').replaceChildren(...(foe ? [['Your hull', `${g.hull} of ${R.maxHull(g)}`], A.coatMax(g) > 0 && ['Coat', `${F.coat}`], ['Guns', F.heat >= A.HOT ? 'too hot' : `heat ${F.heat} of ${A.HOT}`], ['Enemy', `${Math.ceil(foe.hull)} of ${Math.ceil(foe.max)}${foe.coat > .5 ? `, coat ${Math.ceil(foe.coat)}` : ''}`]].filter(Boolean) : [['Day', num(g.day + 1)], ['Marks', num(g.money)], ['Fuel', `${Math.floor(g.fuel)} of ${R.SHIPS[g.ship].tank}`], ['Cargo', `${R.load(g)} of ${R.SHIPS[g.ship].hold}`]]).map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; d.append(a, b); return d; }));
+  const F = g.event?.fight, foe = F && A.target(g); $('gauges').replaceChildren(...(foe ? [['Your hull', `${g.hull} of ${R.maxHull(g)}`], A.coatMax(g) > 0 && ['Coat', `${F.coat}`], ['Guns', F.heat >= A.HOT ? 'too hot' : `heat ${F.heat} of ${A.HOT}`], ['Enemy', `${Math.ceil(foe.hull)} of ${Math.ceil(foe.max)}${foe.coat > .5 ? `, coat ${Math.ceil(foe.coat)}` : ''}`]].filter(Boolean) : [['Day', num(g.day + 1)], ['Marks', num(g.money)], ['Fuel', `${Math.floor(g.fuel)} of ${R.SHIPS[g.ship].tank}`], ['Cargo', `${R.load(g)} of ${R.SHIPS[g.ship].hold}`]]).map(([k, v]) => {
+    const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; d.append(a, b);
+    // The instrument's coloured segments are a redundant drawing of the exact
+    // visible numeric reading. They are not additional switch stops or state.
+    const value = { Fuel: [Math.floor(g.fuel), R.SHIPS[g.ship].tank], Cargo: [R.load(g), R.SHIPS[g.ship].hold], 'Your hull': [g.hull, R.maxHull(g)], Guns: F && [F.heat, A.HOT], Enemy: foe && [Math.ceil(foe.hull), Math.ceil(foe.max)] }[k];
+    if (value && Number.isFinite(value[0]) && value[1] > 0) {
+      d.classList.add('metered'); const meter = document.createElement('i'); meter.setAttribute('aria-hidden', 'true'); meter.style.setProperty('--reading', `${Math.max(0, Math.min(100, 100 * value[0] / value[1]))}%`); d.append(meter);
+    }
+    return d;
+  }));
 }
 const back = (activate, label = 'Back') => ({ id: 'back', label, activate });
 // Long lists come a page at a time.

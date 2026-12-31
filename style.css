@@ -1,51 +1,190 @@
 @font-face{font-family:Caprasimo;src:url(assets/Caprasimo.ttf)}
-@font-face{font-family:"Atkinson Next";src:url(assets/AtkinsonNext.ttf)}@font-face{font-family:"Atkinson Next";src:url(assets/AtkinsonNext-Bold.ttf);font-weight:700}
+@font-face{font-family:"Atkinson Next";src:url(assets/AtkinsonNext.ttf)}
+@font-face{font-family:"Atkinson Next";src:url(assets/AtkinsonNext-Bold.ttf);font-weight:700}
 *{box-sizing:border-box;margin:0}
-:root{--deep:#07191f;--plate:#15404a;--plate-low:#0f313a;--edge:#b98f45;--lip:#5d4520;--glass:#0a2129;--text:#fbf1da;--dim:#c3d8d3;--lamp:#ffc766;--mark:#ffcf3f}
+:root{
+  --deep:#081d24;--plate:#173e45;--plate-low:#102b32;--edge:#bd9351;--lip:#6d4c27;
+  --glass:#0b2228;--text:#fff0d7;--dim:#d0e0d9;--lamp:#ffd184;--mark:#ffcf3f;
+  --hardware:#805c3e;--rail:#25484a;--divider:#54716a;
+}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{background:var(--deep);color:var(--text);font:clamp(14px,2.2vh,22px)/1.35 "Atkinson Next",system-ui,sans-serif}
-#game{height:100dvh;padding:1.2vh 16px;display:flex;flex-direction:column;gap:1vh}
-header{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 18px}
-h1{font:400 1.9em/1.15 Caprasimo,Georgia,serif;color:var(--lamp)}
-#place{color:var(--dim)}
-#gauges{display:flex;flex-wrap:wrap;gap:0 22px;margin-left:auto}
-#gauges div{display:flex;gap:6px}#gauges dt{color:var(--dim)}#gauges dd{font-weight:700;font-variant-numeric:tabular-nums}
-#stage{position:relative;flex:1;min-height:90px;overflow:hidden;border-radius:12px}
+body{background:var(--deep);color:var(--text);font:clamp(14px,2.2vh,21px)/1.32 "Atkinson Next",system-ui,sans-serif}
+/* A miniature set, not a web page. One shell holds the scene and the physical
+   switch console. No decoration becomes a scan stop, and no new asset loads. */
+#game{
+  min-height:100dvh;height:100dvh;padding:clamp(6px,1.1vh,12px) clamp(8px,1.25vw,20px);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(90px,1fr) auto auto auto;
+  gap:clamp(5px,.9vh,10px);background:radial-gradient(ellipse at 20% 10%,#284446 0,#10292f 55%,#0a1d24 100%)
+}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-width:0;border-bottom:1px solid #88704d;padding:0 0 6px}
+h1{font:400 1.72em/1.12 Caprasimo,Georgia,serif;color:var(--lamp);overflow-wrap:anywhere}
+#place{color:var(--dim);font-size:.90em}
+#gauges{display:flex;flex-wrap:wrap;gap:4px 6px;margin-left:auto;align-items:stretch}
+#gauges div{
+  display:flex;align-items:baseline;gap:.4em;padding:.22em .64em;
+  background:linear-gradient(176deg,#131e20,#07171a);border:1px solid #90704b;
+  border-radius:.45em .52em .40em .53em;box-shadow:inset 0 2px 4px #0009,0 2px 0 #0004
+}
+#gauges dt{color:var(--dim);font-size:.88em}#gauges dd{font-weight:700;font-variant-numeric:tabular-nums;color:var(--lamp)}
+#stage{
+  position:relative;min-width:0;min-height:90px;overflow:hidden;border-radius:1.1em .8em 1.15em .9em;
+  border:clamp(4px,.62vw,9px) solid #68543c;
+  background:#07191f;box-shadow:0 0 0 1px #d0ad73,0 4px 0 #0007,inset 0 0 0 2px #0007
+}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
-#room,#air{position:absolute;display:block}#room{max-width:none}#air{inset:0;width:100%;height:100%}#stage.room #view,#stage.room #tag{visibility:hidden}#room.flip{transform:scaleX(-1)}#stage.room.guest #view{visibility:visible;inset:auto;z-index:1}#stage.guest #air{z-index:2}
-#tag{position:absolute;transform:translateX(-50%);background:#07191fdd;color:var(--text);padding:.1em .6em;border-radius:6px;font-weight:700;white-space:nowrap}
-#text,#menu{flex-shrink:0}
-#text{font-size:1.16em;max-width:68em;min-height:2.7em;text-wrap:pretty}
-/* Each choice is a lantern: an enamel plate with a brass edge and a round glass. The chosen one is lit. */
-#menu{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px;padding-bottom:4px}
-#menu button{display:grid;grid-template-columns:auto 1fr;column-gap:.7em;align-content:center;align-items:center;font:inherit;color:var(--text);background:linear-gradient(var(--plate),var(--plate-low));border:2px solid var(--edge);border-radius:14px;box-shadow:0 4px 0 var(--lip);padding:.45em .8em .45em .55em;text-align:left;cursor:pointer;min-height:3.7em}
-#menu b{font-size:1.16em;line-height:1.18;font-weight:700;align-self:center}
-#menu span{grid-column:2;color:var(--dim);font-size:.95em;line-height:1.22}
-.lens{grid-row:1/3;display:grid;place-items:center;width:2.5em;height:2.5em;border-radius:50%;background:var(--glass);border:2px solid var(--edge);color:var(--lamp)}
+#room,#air{position:absolute;display:block}#room{max-width:none}#air{inset:0;width:100%;height:100%}
+#stage.room #view,#stage.room #tag{visibility:hidden}#room.flip{transform:scaleX(-1)}
+#stage.room.guest #view{visibility:visible;inset:auto;z-index:1}#stage.guest #air{z-index:2}
+#tag{position:absolute;transform:translateX(-50%);background:#07191f;color:var(--text);padding:.1em .6em;border-radius:6px;font-weight:700;white-space:nowrap}
+#text{
+  min-width:0;overflow-wrap:anywhere;font-size:1.06em;line-height:1.32;
+  background:linear-gradient(170deg,#172f34,#10262c);
+  border-left:4px solid var(--edge);border-radius:.18em .5em .5em .22em;
+  padding:.45em .7em;align-content:center
+}
+/* The rail is one cast piece of clay/enamel: action legends sit inside it,
+   separated by seams rather than a page of isolated cards. */
+#menu{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:3px 6px;min-width:0;padding:5px;
+  border:2px solid var(--hardware);border-radius:.85em .75em .91em .62em;
+  background:linear-gradient(175deg,#3a5a58,#1b3639);
+  box-shadow:inset 0 1px 2px #f7d49d29,inset 0 -4px 7px #051619b0,0 3px 0 #0006
+}
+#menu button{
+  position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.55em;
+  align-content:center;align-items:center;font:inherit;color:var(--text);text-align:left;
+  background:#15343a;border:1px solid #52736b;border-bottom-color:#0a2025;
+  border-radius:.36em .45em .32em .42em;box-shadow:inset 0 1px 0 #f6d7a519;
+  padding:.34em .5em;cursor:pointer;min-height:44px;min-width:0;overflow-wrap:anywhere
+}
+#menu b{font-size:1.10em;line-height:1.12;font-weight:700;align-self:center}
+#menu span{grid-column:2;color:var(--dim);font-size:.90em;line-height:1.2}
+.lens{
+  grid-row:1/3;display:grid;place-items:center;width:2.15em;height:2.15em;border-radius:46% 52% 47% 51%;
+  background:linear-gradient(145deg,#c2915e,#9a6742);border:2px solid #e5b985;
+  color:#163037;box-shadow:inset 0 2px 3px #fff2,0 2px 1px #020c0d
+}
 #menu button:not(:has(span)) .lens{grid-row:1}
-.lens svg{width:1.55em;height:1.55em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#menu button.sel{background:var(--mark);border-color:#fff;color:#07191f;box-shadow:0 4px 0 #fff,0 0 26px 3px color-mix(in srgb,var(--mark) 60%,transparent)}
+.lens svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#menu button[data-id=back],#menu button[data-id=more]{background:#273f3e}
+#menu button.sel{
+  background:var(--mark);border-color:#fff;color:#07191f;
+  outline:2px solid #fff;outline-offset:-2px;box-shadow:inset 0 0 0 4px #07191f,0 0 7px color-mix(in srgb,var(--mark) 50%,transparent)
+}
 #menu button.sel span{color:#07191f}
-#menu button.sel .lens{background:#fffdf2;border-color:#07191f;color:#07191f}
-#menu button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lip)}
+#menu button.sel .lens{background:#fffdf2;border-color:#07191f;color:#07191f;box-shadow:inset 0 1px 3px #0006}
+#menu button:active{transform:translateY(1px)}
+#menu button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 #game.braked #menu button.sel{background:#fff}
-#help{color:var(--dim);font-size:.9em;min-height:1.3em}
+#help{color:var(--dim);font-size:.86em;min-height:1.25em;align-self:center}
 #game[data-mark=cyan]{--mark:#5ff0ff}#game[data-mark=white]{--mark:#fff}#game[data-mark=pink]{--mark:#ff9ed2}
-#game.contrast{--deep:#000;--plate:#000;--plate-low:#000;--glass:#000;--edge:#fff;--lip:#000;--dim:#fff;--lamp:#fff;background:#000}
-#game.large{font-size:1.18em}
+#game.contrast{
+  --deep:#000;--plate:#000;--plate-low:#000;--glass:#000;--edge:#fff;--lip:#000;--dim:#fff;--lamp:#fff;
+  --hardware:#fff;--divider:#fff;background:#000
+}
+#game.contrast header,#game.contrast #stage,#game.contrast #text,#game.contrast #menu,#game.contrast #gauges div{background:#000;border-color:#fff;box-shadow:none}
+#game.contrast #menu button:not(.sel),#game.contrast #menu button:not(.sel) .lens{background:#000;border-color:#fff;color:#fff;box-shadow:none}
+#game.large{font-size:1.18em;height:auto;min-height:100dvh;grid-template-rows:auto minmax(150px,1fr) auto auto auto}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){#menu{grid-template-columns:repeat(2,1fr);gap:9px 7px}#menu button{padding:.35em .5em .35em .4em;min-height:3.2em;column-gap:.45em;border-radius:12px}#menu button .lens{grid-row:1}#menu span{grid-column:1/-1;padding-left:.15em}#menu b{font-size:1.08em}.lens{width:1.75em;height:1.75em;border-width:1.5px}.lens svg{width:1.2em;height:1.2em}#gauges{margin-left:0;gap:0 14px;font-size:.94em}h1{font-size:1.55em}#text{font-size:1.06em}}
-@media(max-height:480px){#text{min-height:1.4em}#menu{gap:8px}#menu button{min-height:2.6em;padding:.2em .6em .2em .4em}#menu span{font-size:.88em}.lens{width:1.8em;height:1.8em}.lens svg{width:1.2em;height:1.2em}}
-/* Buttons pressed from clay, once every piece has loaded. Three shapes take turns. The bright chosen one lies ready on top, unseen, so nothing blinks as the highlight moves. High contrast keeps the plain ones. */
-#game.clay:not(.contrast) #menu button{position:relative;isolation:isolate;background:none;border-color:transparent;box-shadow:none;padding:.55em 1em .6em .8em}
-#game.clay:not(.contrast) #menu button::before,#game.clay:not(.contrast) #menu button::after{content:"";position:absolute;z-index:-1;inset:0;border:0 solid transparent;border-image:url(assets/clay/button-a-plain.webp) 56 60 fill/22px 24px/5px 4px stretch;filter:drop-shadow(0 3px 2px #0009)}
-#game.clay:not(.contrast) #menu button:nth-child(3n+2)::before{border-image-source:url(assets/clay/button-b-plain.webp)}#game.clay:not(.contrast) #menu button:nth-child(3n)::before{border-image-source:url(assets/clay/button-c-plain.webp)}
-#game.clay:not(.contrast) #menu button::after{opacity:0;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--mark) 75%,transparent)) drop-shadow(0 3px 2px #0009)}#game.clay:not(.contrast) #menu button.sel::after{opacity:1}
-#game.clay:not(.contrast)[data-mark=yellow] #menu button::after{border-image-source:url(assets/clay/button-a-yellow.webp)}#game.clay:not(.contrast)[data-mark=yellow] #menu button:nth-child(3n+2)::after{border-image-source:url(assets/clay/button-b-yellow.webp)}#game.clay:not(.contrast)[data-mark=yellow] #menu button:nth-child(3n)::after{border-image-source:url(assets/clay/button-c-yellow.webp)}
-#game.clay:not(.contrast)[data-mark=cyan] #menu button::after{border-image-source:url(assets/clay/button-a-cyan.webp)}#game.clay:not(.contrast)[data-mark=cyan] #menu button:nth-child(3n+2)::after{border-image-source:url(assets/clay/button-b-cyan.webp)}#game.clay:not(.contrast)[data-mark=cyan] #menu button:nth-child(3n)::after{border-image-source:url(assets/clay/button-c-cyan.webp)}
-#game.clay:not(.contrast)[data-mark=pink] #menu button::after{border-image-source:url(assets/clay/button-a-pink.webp)}#game.clay:not(.contrast)[data-mark=pink] #menu button:nth-child(3n+2)::after{border-image-source:url(assets/clay/button-b-pink.webp)}#game.clay:not(.contrast)[data-mark=pink] #menu button:nth-child(3n)::after{border-image-source:url(assets/clay/button-c-pink.webp)}
-#game.clay:not(.contrast)[data-mark=white] #menu button::after,#game.clay:not(.contrast).braked[data-mark] #menu button::after{border-image-source:url(assets/clay/button-a-white.webp)}#game.clay:not(.contrast)[data-mark=white] #menu button:nth-child(3n+2)::after,#game.clay:not(.contrast).braked[data-mark] #menu button:nth-child(3n+2)::after{border-image-source:url(assets/clay/button-b-white.webp)}#game.clay:not(.contrast)[data-mark=white] #menu button:nth-child(3n)::after,#game.clay:not(.contrast).braked[data-mark] #menu button:nth-child(3n)::after{border-image-source:url(assets/clay/button-c-white.webp)}
-#game.clay:not(.contrast) #menu button:active{transform:translateY(2px);box-shadow:none}#game.clay:not(.contrast).braked #menu button.sel{background:none}
-#game.clay:not(.contrast) .lens{border-color:transparent;background:#0a2a33;box-shadow:inset 0 2px 4px #0009,0 1px 0 #ffffff26}#game.clay:not(.contrast) #menu button.sel .lens{background:#fffdf2;border-color:transparent;box-shadow:inset 0 1px 3px #0006}
-@media(max-width:760px){#game.clay:not(.contrast) #menu button{padding:.35em .5em .35em .45em}#game.clay:not(.contrast) #menu button::before,#game.clay:not(.contrast) #menu button::after{border-image-width:17px 19px;border-image-outset:3px}}
+/* Desktop: the world occupies a full-height porthole, with a single vertically
+   scanned console at the right. The DOM/menu order never changes. */
+@media(min-width:1100px) and (min-height:620px){
+  #game:not(.large){grid-template-columns:minmax(0,1fr) minmax(310px,30%);grid-template-rows:auto minmax(90px,1fr) auto auto;grid-template-areas:"header header" "scene console" "words console" "help help"}
+  #game:not(.large) header{grid-area:header}
+  #game:not(.large) #stage{grid-area:scene}
+  #game:not(.large) #text{grid-area:words;min-height:3.25em}
+  #game:not(.large) #menu{
+    grid-area:console;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(44px,auto);
+    align-content:stretch;gap:4px;padding:8px;border-width:3px;
+  }
+  #game:not(.large) #menu button{padding:.36em .62em;min-height:44px}
+  #game:not(.large) #help{grid-area:help}
+  #game[data-playing="0"]:not(.large) #menu{align-content:center;grid-auto-rows:minmax(56px,max-content)}
+  #game[data-playing="0"]:not(.large) h1{font-size:2.1em}
+}
+@media(max-width:760px){
+  #menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 5px;padding:4px}
+  #menu button{padding:.24em .4em;min-height:44px;column-gap:.34em}
+  #menu button .lens{grid-row:1}
+  #menu span{grid-column:1/-1;padding-left:.12em}
+  #menu b{font-size:1.02em}.lens{width:1.66em;height:1.66em;border-width:1.5px}.lens svg{width:1.15em;height:1.15em}
+  #gauges{margin-left:0;gap:3px;font-size:.93em}#gauges div{padding:.16em .42em}
+  h1{font-size:1.48em}#text{font-size:1.02em;padding:.3em .5em}
+}
+@media(max-height:480px){
+  #game{padding:5px 8px;gap:4px}
+  header{padding-bottom:3px;gap:3px 8px}
+  #text{padding:.25em .5em}
+  #menu{gap:3px;padding:3px}
+  #menu button{min-height:44px;padding:.17em .36em;column-gap:.38em}
+  #menu span{font-size:.86em}.lens{width:1.7em;height:1.7em}.lens svg{width:1.15em;height:1.15em}
+  #help{font-size:.85em}
+}
+@media(max-width:350px),(max-height:390px){#game{height:auto;min-height:100dvh;grid-template-rows:auto minmax(120px,1fr) auto auto auto}}
+@media(prefers-reduced-motion:reduce){#menu button:active{transform:none}}
+@media(forced-colors:active){
+  #game,#menu,#text,#gauges div{background:Canvas;color:CanvasText}
+  h1,#place,#help,#gauges dt,#gauges dd{color:CanvasText}
+  #menu button,#menu button .lens,#menu button span{background:ButtonFace;color:ButtonText;border-color:ButtonText}
+  #menu button.sel,#menu button.sel span,#menu button.sel .lens{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:HighlightText}
+  #menu button.sel{outline:3px solid HighlightText;outline-offset:-4px;box-shadow:none}
+}
+/* Existing clay button artwork becomes the material of the console tray.
+   It already ships with the game, and the plain rail works before it decodes. */
+#game.clay:not(.contrast) #menu{border-color:transparent;background:none;box-shadow:none}
+#game.clay:not(.contrast) #menu::before{
+  content:"";position:absolute;z-index:-1;inset:-1px;
+  border:0 solid transparent;border-image:url(assets/clay/button-a-plain.webp) 56 60 fill/22px 24px/3px stretch;
+  filter:drop-shadow(0 3px 2px #0009);pointer-events:none
+}
+@media(forced-colors:active){#game.clay #menu::before{display:none}}
+/* Small enamel instruments with a readable numeric dial and a redundant
+   segmented fill drawn from exactly the same current engine value. */
+#gauges div.metered{display:grid;grid-template-columns:auto auto;column-gap:.5em;row-gap:1px;padding-bottom:.25em}
+#gauges .metered i{
+  grid-column:1/-1;display:block;height:.32em;min-height:4px;border-radius:2px;
+  border:1px solid #a58452;background:linear-gradient(to right,var(--lamp) 0 var(--reading),#20383a var(--reading) 100%);
+  box-shadow:inset 0 1px 1px #0008
+}
+#game.contrast #gauges .metered i{background:linear-gradient(to right,#fff 0 var(--reading),#000 var(--reading) 100%);border-color:#fff}
+@media(forced-colors:active){#gauges .metered i{display:none}}
+@media(min-width:1100px) and (min-height:620px){
+  #game:not(.large) #menu:not(:has(button:nth-child(4))){align-content:center;grid-auto-rows:minmax(56px,max-content)}
+  #game:not(.large) #menu button:not(.sel){background:#17393d;border-color:transparent;border-bottom:1px solid #79918a;box-shadow:inset 0 1px 0 #001a20}
+  #game:not(.large) #menu button[data-id=back]:not(.sel),#game:not(.large) #menu button[data-id=more]:not(.sel){background:#294d4b}
+  #game:not(.large) #menu button:not(.sel):last-child{border-bottom-color:transparent}
+  #game.contrast:not(.large) #menu button:not(.sel){background:#000;border-color:#fff}
+}
+@media(forced-colors:active){#game:not(.large) #menu button:not(.sel){background:ButtonFace;border-color:ButtonText}}
+@media(max-width:1099px),(max-height:619px){
+  #game{grid-template-areas:"header" "scene" "words" "console" "help"}
+  header{grid-area:header}#stage{grid-area:scene}#text{grid-area:words}#menu{grid-area:console}#help{grid-area:help}
+  #game:has(#stage[hidden]) #text{grid-row:2/4}
+}
+@media(min-width:1100px) and (min-height:620px){
+  #game:not(.large):has(#stage[hidden]) #text{grid-row:2/4}
+}
+@media(min-width:1100px) and (min-height:620px){
+  #game:not(.large) header{padding-bottom:8px}
+  #game:not(.large) #gauges div{display:grid;grid-template-columns:minmax(0,1fr);row-gap:0;min-width:84px;padding:.23em .62em;border-width:2px;border-color:#8b6a46}
+  #game:not(.large) #gauges dt{font-size:.78em;line-height:1.14;letter-spacing:.045em}
+  #game:not(.large) #gauges dd{font-size:1.17em;line-height:1.12}
+  #game:not(.large) #gauges .metered i{margin-top:2px}
+  #game:not(.large) #menu{padding:12px 10px}
+  #game:not(.large) #menu::after{content:"";position:absolute;pointer-events:none;inset:3px;border-radius:.5em;border:1px solid #cbaa7840}
+  #game.contrast:not(.large) #gauges div{border-color:#fff}
+  #game.contrast #menu::after{display:none}
+}
+@media(forced-colors:active){#menu::after{display:none}}
+/* The roomy console's labels are engraved on one continuous dark plate.
+   Only its actual physical dials and active row look like movable controls. */
+@media(min-width:1100px) and (min-height:620px){
+  #game:not(.large):not(.contrast) #menu button:not(.sel){background:transparent;box-shadow:none;border:1px solid transparent;border-bottom-color:#87a7a25c;border-radius:0}
+  #game:not(.large):not(.contrast) #menu button:not(.sel):last-child{border-bottom-color:transparent}
+  #game:not(.large):not(.contrast) #menu button[data-id=back]:not(.sel),#game:not(.large):not(.contrast) #menu button[data-id=more]:not(.sel){background:#0e303589;border-radius:.36em}
+}
+@media(forced-colors:active){
+  #game:not(.large):not(.contrast) #menu button:not(.sel){background:ButtonFace;border-color:ButtonText}
+}
