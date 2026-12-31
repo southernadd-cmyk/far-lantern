@@ -79,9 +79,13 @@ export function buy(g, good, n) { n = Math.min(n, canBuy(g, good)); if (n < 1) r
 export function sell(g, good, n) { const h = g.hold[good]; if (!h) return null; n = Math.min(n, h.n); const got = n * sellPrice(g, good), paid = Math.round(h.paid * n / h.n); h.n -= n; h.paid -= paid; if (!h.n) delete g.hold[good]; g.money += got; g.best = Math.max(g.best, g.money); wearMore(g, 's', g.at, good, n); return { got, profit: got - paid, n }; }
 
 // What to carry from here, and to where: other stations in this system and any one jump away.
-export function bestTrades(g, count = 5) {
+export function tradeCandidates(g) {
   if (!docked(g)) return []; const out = [], places = [{ s: here(g), d: 0 }, ...within(here(g), range(g)).filter(o => allowed(g, o.s.id))];
   for (const { s, d } of places) detail(s.id).stations.forEach((st, n) => { if (!d && n === g.at) return; for (const good of TRADES[station(g).trade].makes) { const each = sellPrice(g, good, s.id, n) - buyPrice(g, good); if (each > 0) out.push({ good, sys: s.id, n, each, d, total: each * Math.max(1, canBuy(g, good)) }); } });
+  return out;
+}
+export function bestTrades(g, count = 5) {
+  const out = tradeCandidates(g);
   out.sort((a, b) => b.total - a.total); const used = new Set(); return out.filter(o => { const k = o.sys + o.n; return !used.has(k) && used.add(k); }).slice(0, count);
 }
 export const fuelNeed = g => Math.ceil(ship(g).tank - g.fuel - 1e-6), fuelCost = g => fuelNeed(g) * FUEL;

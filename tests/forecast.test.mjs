@@ -69,3 +69,50 @@ test('permit-gated destination or insolvent crew is explicit, not a fictional pr
  const no=Q.estimateDelivery(poor,parcel(poor));assert.equal(no.possible,false);assert.match(no.reason,/wages/);
  assert.equal(Q.estimateDelivery(g,{kind:'hunt'}),null);
 });
+
+test('market advice values fuel consumed, ranks net profit and uses only present prices',()=>{
+ const g={...R.newGame(),fuel:0,crew:{navigator:{who:'Nell',wage:50}},seed:42},before=structuredClone(g);
+ const offers=Q.bestTradeForecasts(g,100);
+ assert.ok(offers.length>0);
+ assert.deepEqual(offers.map(x=>x.net),offers.map(x=>x.net).sort((a,b)=>b-a));
+ assert.equal(new Set(offers.map(x=>x.sys+'/'+x.n)).size,offers.length);
+ for(const q of offers){
+  assert.equal(q.cost,q.quantity*R.buyPrice(g,q.good));
+  assert.equal(q.proceeds,q.quantity*R.sellPrice(g,q.good,q.sys,q.n));
+  assert.equal(q.gross,q.proceeds-q.cost);
+  assert.equal(q.net,q.gross-q.fuelValue-q.wages);
+  assert.equal(q.cashGain,q.gross-q.spent-q.wages);
+  assert.ok(q.reserve>=0);
+  assert.equal(q.reserve,g.money-q.cost-q.spent-q.wages);
+  assert.equal(q.fuelValue,Math.round(q.used*R.FUEL));
+  assert.ok(q.stops.every(s=>s.kind==='station'));
+ }
+ assert.deepEqual(g,before);
+
+ const q=offers.find(x=>x.sys!==g.sys);assert.ok(q);
+ assert.ok(q.spent>0&&q.wages>0&&q.fuelValue>0);
+ assert.ok(q.quantity<R.canBuy(g,q.good),'Keep cash for fuel and wages rather than spend all on cargo');
+ assert.equal(Q.estimateTrade(g,q,R.canBuy(g,q.good)).possible,false);
+ const sim=structuredClone(g);
+ assert.equal(R.buy(sim,q.good,q.quantity),q.cost);
+ for(const s of q.stops){assert.equal(s.kind,'station');assert.equal(sim.sys,s.sys);assert.equal(sim.at,s.at);R.refuel(sim);A.arrive(sim);}
+ assert.ok(R.jump(sim,q.sys));A.arrive(sim);
+ R.fly(sim,q.n);A.arrive(sim);
+ assert.equal(sim.money,q.reserve,'Trade is not paid until manually sold');
+ assert.equal(sim.day,q.arrival);
+ assert.equal(sim.crew.navigator.who,'Nell');
+ assert.ok(Math.abs(sim.fuel-q.remainingFuel)<1e-6);
+ assert.deepEqual(g,before);
+});
+
+test('full tanks still have a fuel cost and local trades have none; no fake one-tonne offers',()=>{
+ const g=R.newGame(),l=Q.bestTradeForecasts(g,100);
+ const jump=l.find(x=>x.sys!==g.sys),local=l.find(x=>x.sys===g.sys);
+ assert.ok(jump&&local);
+ assert.equal(jump.spent,0);assert.ok(jump.fuelValue>0);assert.ok(jump.net<jump.cashGain);
+ assert.equal(local.fuelValue,0);assert.equal(local.spent,0);
+ assert.deepEqual(Q.bestTradeForecasts({...g,money:0}),[]);
+ assert.deepEqual(Q.bestTradeForecasts({...g,hold:{books:{n:R.ship(g).hold,paid:0}}}),[]);
+ assert.equal(Q.estimateTrade(g,jump,0).possible,false);
+ assert.equal(Q.estimateTrade(g,{...jump,sys:g.sys,n:g.at},1).possible,false);
+});
