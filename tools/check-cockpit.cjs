@@ -8,7 +8,7 @@ const path = require('node:path');
 const PORT = 8174, URL = 'http://127.0.0.1:' + PORT + '/', pause = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const R = await import('../js/rules.mjs');
-  const game = R.newGame(); game.fuel = 12; game.story.step = 1;
+  const game = R.newGame(); game.fuel = 12; game.story.step = 1; game.locals.tea = 1;
   const server = spawn(process.execPath, [path.join(__dirname, 'serve.cjs'), PORT], { stdio: 'ignore' });
   let browser;
   try {
@@ -60,6 +60,20 @@ const PORT = 8174, URL = 'http://127.0.0.1:' + PORT + '/', pause = ms => new Pro
       const before=await raw();
       await p.keyboard.press('Space',{delay:15});await pause(80);assert.equal(await p.locator('#menu button.sel').count(),1);
       assert.equal(await raw(),before,'scanning committed a game change');
+      await select('log'); await select('shelf'); await fit(small);
+      const tile=p.locator('#tray [data-item="tea"]');
+      assert.ok(await tile.isVisible(), 'missing keepsake without WebGL');
+      await tile.evaluate(async el=>{
+        const image=new Image();
+        image.src=getComputedStyle(el).backgroundImage.split('"')[1];
+        await image.decode();
+        if(image.naturalWidth!==1152 || image.naturalHeight!==1024) throw Error('Wrong shelf image size');
+      });
+      await select('tea'); await fit(small);
+      assert.ok(await tile.isVisible()); assert.match(await p.textContent('#text'), /Unused/);
+      await select('go'); await select('back'); await select('back');
+      assert.ok(await p.locator('#tray').isHidden());
+      assert.equal(await raw(),before,'looking at a keepsake changed the save');
       await select('map');await fit(small);await select('near');await fit(small);await select('back');await select('back');assert.deepEqual(await ids(),home);
       await select('market');await fit(small);await select('best');await fit(small);await select('back');await select('back');assert.deepEqual(await ids(),home);
       // Exercise the actual game display CSS for the inherited class settings.

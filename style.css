@@ -188,3 +188,22 @@ h1{font:400 1.72em/1.12 Caprasimo,Georgia,serif;color:var(--lamp);overflow-wrap:
 @media(forced-colors:active){
   #game:not(.large):not(.contrast) #menu button:not(.sel){background:ButtonFace;border-color:ButtonText}
 }
+
+/* Static galley when 3D is unavailable. The ledge stays visible even before the first job. */
+#tray{
+  position:absolute;inset:0;z-index:3;container-type:size;display:flex;
+  justify-content:center;align-items:center;forced-color-adjust:none;
+  background:radial-gradient(ellipse at top,#426266,#10282d 78%)
+}
+#tray::before{
+  content:"";position:absolute;width:94%;top:calc(50% + min(5.5cqw,26cqh));
+  height:7%;background:#815438;border-top:4px solid #e5b672;border-radius:5px;box-shadow:0 5px 8px #0007
+}
+#tray.close::before{top:80%;width:min(90%,120cqh)}
+#tray span{
+  position:relative;width:min(15cqw,72cqh);aspect-ratio:1;
+  background-size:900% 800%;filter:drop-shadow(0 3px 2px #0008)
+}
+#tray span[style]{background-image:url(assets/keepsakes.webp)}
+#tray.close span{width:min(90cqw,84cqh)}
+#tray .raised{transform:translateY(-10%);filter:drop-shadow(0 0 4px #ffda74)}
