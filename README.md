@@ -11,6 +11,8 @@ An original, untimed space trading and exploration game for one or two switches,
 - Explore settlements, earn permits, mine asteroid belts, smuggle cargo and build relationships with the powers. Choices, odds and consequences are presented before you act.
 - Follow the authored story or travel freely. Keep mementos earned along the way; places can remember your actions. Open **Logbook → Keepsakes** to inspect your collected objects. If WebGL is unavailable or is lost while viewing the shelf, still images of the original keepsakes provide a visual fallback; names, descriptions, inspection and switch controls remain available. Fights pause after orders, and if you lose, a tow brings you home so the journey can continue.
 
+**My jobs:** Accepted jobs display their pay, distance, due day and remaining days directly on the switch-scanned list. The list marks jobs due today or past due, distinguishes late deliveries that pay half, and makes clear that special local jobs have no deadline. This is the journey's in-game calendar, not a real-time timer, and reviewing the list changes nothing.
+
 **Trade forecast:** recommendations reserve enough cash for the purchase, planned refill and wages before selling. Open a suggested cargo to see the planned amount, smaller purchase choices and an optional breakdown of today’s quotes, travel days, estimated profit, actual cash payments, and remaining reserves. It uses only current prices, excludes emergencies, other jobs and detours, and changes nothing until you buy or travel. Prices may change en route; fuel already in the tank is still an economic cost.
 
 ## Switch access and saves
