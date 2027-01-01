@@ -76,7 +76,9 @@ h1{font:400 1.72em/1.12 Caprasimo,Georgia,serif;color:var(--lamp);overflow-wrap:
 #menu button.sel span{color:#07191f}
 #menu button.sel .lens{background:#fffdf2;border-color:#07191f;color:#07191f;box-shadow:inset 0 1px 3px #0006}
 #menu button:active{transform:translateY(1px)}
-#menu button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+/* DOM keyboard focus can remain on a row independently of the switch scan.
+   Keep it visible and distinguish it from the filled switch selection. */
+#menu button:not(.sel):focus-visible{outline:2px dashed var(--dim);outline-offset:2px}
 #game.braked #menu button.sel{background:#fff}
 #help{color:var(--dim);font-size:.86em;min-height:1.25em;align-self:center}
 #game[data-mark=cyan]{--mark:#5ff0ff}#game[data-mark=white]{--mark:#fff}#game[data-mark=pink]{--mark:#ff9ed2}

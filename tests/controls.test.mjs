@@ -27,3 +27,12 @@ test('the instructions fit every setup', () => {
     const k = { ...c, ...names, parking }; assert.doesNotMatch(helpLine(k, at) + lessonLine(k) + modeNote(k), /Space|Enter|undefined/);
   }
 });
+
+test('the neutral cue tells switch players when no choice is highlighted', () => {
+  assert.equal(helpLine(two,{neutral:true}), 'Nothing highlighted. Press your Next switch to move.');
+  assert.equal(helpLine(one,{neutral:true}), 'Nothing highlighted. Wait for the highlight.');
+  assert.equal(helpLine(one,{neutral:true,parked:true}), 'Parked. Press your switch to start scanning.');
+  assert.match(helpLine(one,{neutral:true,braked:true}), /^Paused/);
+  assert.equal(helpLine({...two,touch:true},{neutral:true}), 'Tap what you want.');
+  assert.equal(helpLine(two), 'Next switch moves. Select switch chooses.');
+});

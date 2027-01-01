@@ -4,11 +4,12 @@ export function switchNames() {
 }
 
 // c: { auto, brake, parking, touch, next, select }
-export function helpLine(c, { parked = false, braked = false } = {}) {
+export function helpLine(c, { parked = false, braked = false, neutral = false } = {}) {
   if (c.touch) return 'Tap what you want.';
-  if (!c.auto) return 'Next switch moves. Select switch chooses.';
+  if (!c.auto) return neutral ? 'Nothing highlighted. Press your Next switch to move.' : 'Next switch moves. Select switch chooses.';
   if (parked) return 'Parked. Press your switch to start scanning.';
   if (braked) return 'Paused. Next switch: resume. Your switch: choose.';
+  if (neutral) return 'Nothing highlighted. Wait for the highlight.';
   return 'Wait for the highlight, then press your switch.';
 }
 export function lessonLine(c, colour = 'yellow') {
