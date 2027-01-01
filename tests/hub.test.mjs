@@ -21,3 +21,8 @@ test('everything the page and the manifests point at is published', () => {
   const files = ['hub.config.json', JSON.parse(read('hub.config.json')).image, ...icons, ...[...html.matchAll(/(?:href|src)="([^":]+)"/g)].map(m => m[1]), ...[...html.matchAll(/far-lantern\/([\w-]+\.png)/g)].map(m => m[1])];
   for (const f of files) { assert.ok(existsSync(new URL(f, root)), f); assert.ok(site.includes(f.split('/')[0]), `${f} is not copied to the site`); }
 });
+
+test('offline inventory is generated from the compressed Pages stage, verified and browser tested before upload',()=>{
+  const workflow=read('.github/workflows/pages.yml'),steps=['python tools/optimize-playable-art.py --stage site','node tools/build-offline.cjs site','node tools/check-offline-manifest.cjs site','node tools/check-offline.cjs','actions/upload-pages-artifact'];
+  let previous=-1;for(const step of steps){const next=workflow.indexOf(step);assert.ok(next>previous,`Missing or out-of-order release step ${step}`);previous=next;}
+});

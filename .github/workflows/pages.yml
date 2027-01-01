@@ -28,6 +28,12 @@ jobs:
       - run: python -m pip install -r tools/art-requirements.txt
       - run: python -m unittest discover -s tests -p 'test_playable_art.py'
       - run: python tools/optimize-playable-art.py --stage site
+      # Hash the exact compressed public runtime, then exercise that same snapshot.
+      - run: node tools/build-offline.cjs site
+      - run: node tools/check-offline-manifest.cjs site
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/check-offline.cjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

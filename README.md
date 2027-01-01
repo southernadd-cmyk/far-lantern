@@ -29,6 +29,10 @@ Use the title or Logbook → Settings to change scanning mode and speed, speech,
 
 The journey and settings are saved locally. Choose **Carry on** to resume; starting a new journey asks before replacing the current one. From Logbook choose Title screen, then Exit game to return to the Hub. Hub profiles keep their journeys and game preferences separate; standalone progress is not automatically imported. These are local browser saves, not online accounts, and clearing browser storage can remove progress. The [Hub accessibility guide](https://github.com/southernadd-cmyk/switch/blob/main/accessibility.md) explains the shared control and save conventions. Browser tests use keyboard-equivalent switch presses; this documentation update does not establish physical-device access or WCAG conformance.
 
+### Optional offline play
+
+When the Hub offers a download for Far Lantern, connect long enough to install the complete verified game first. This includes the same compressed clay pictures, all three-dimensional models and fonts as online play. The download stores game files, not your journey or profile. Offline speech temporarily uses an available local device voice, without changing the saved voice preference; if none works, the visible text and live region remain available. The browser may remove cached game files if it needs storage space. Normal online play is unchanged.
+
 ## The galaxy and source files
 
 - About 67 billion star systems, each worked out from its address and the same on every visit. 65 real stars sit in their true places.
@@ -50,3 +54,5 @@ The original clay scenery, characters and ships remain unchanged. At roomy deskt
 ### Playable art size
 
 The Pages build keeps the repository's original clay artwork intact, then compresses station and room backdrops in the staged site. It retains the original when a candidate does not meet the display-size quality and savings checks. Character sprites, buttons, ship art and other assets are unchanged. Both ordinary online play and any offline release must use this same published asset set; an offline manifest must be generated after the artwork step, not from the source directory. Run `python -m pip install -r tools/art-requirements.txt` and `python tools/optimize-playable-art.py --stage site` after copying the original playable files into `site/` to reproduce the release step.
+
+After compression, `node tools/build-offline.cjs site` creates the versioned offline manifest from that staged payload, and `node tools/check-offline-manifest.cjs site` verifies every runtime file (the social preview and README are not needed for play). `node tools/check-offline.cjs` tests genuine disconnected journeys, both switch modes, and saved profile continuity against the same staged release.
