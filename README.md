@@ -13,6 +13,8 @@ An original, untimed space trading and exploration game for one or two switches,
 
 **My jobs:** Accepted jobs display their pay, distance, due day and remaining days directly on the switch-scanned list. The list marks jobs due today or past due, distinguishes late deliveries that pay half, and makes clear that special local jobs have no deadline. This is the journey's in-game calendar, not a real-time timer, and reviewing the list changes nothing.
 
+**Ship comparison:** from a ship’s page in the Shipyard, choose **Compare with** your current ship. Three short pages compare cargo, effective jump range, fuel capacity, maximum hull, nimbleness, gear space, trade-in value and cash after the exchange. Kept cargo, crew and gear are included; a blocked exchange is explained. Looking changes nothing until you choose Swap ships on the ship’s page.
+
 **Trade forecast:** recommendations reserve enough cash for the purchase, planned refill and wages before selling. Open a suggested cargo to see the planned amount, smaller purchase choices and an optional breakdown of today’s quotes, travel days, estimated profit, actual cash payments, and remaining reserves. It uses only current prices, excludes emergencies, other jobs and detours, and changes nothing until you buy or travel. Prices may change en route; fuel already in the tank is still an economic cost.
 
 ## Switch access and saves

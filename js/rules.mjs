@@ -109,6 +109,14 @@ export function jump(g, id) {
   const fresh = !g.seen.includes(id); if (fresh) { g.seen.push(id); g.seenCount++; if (g.seen.length > 3000) g.seen.shift(); } return { ...c, fresh };
 }
 export const tradeIn = g => Math.round(ship(g).price * .7 * (.6 + .4 * g.hull / maxHull(g)));
-export function swapShip(g, id) { const cost = SHIPS[id].price - tradeIn(g); if (id === g.ship || cost > g.money || load(g) > SHIPS[id].hold || slotsUsed(g) > SHIPS[id].slots) return false; g.money -= cost; g.ship = id; g.hull = maxHull(g); g.wear = 0; g.fuel = SHIPS[id].tank; g.course = []; return true; }
+// A read-only quote uses the same cargo, gear and cash requirements as a swap.
+export function shipQuote(g, id) {
+  const candidate = SHIPS[id]; if (!candidate) return null;
+  const partExchange = tradeIn(g), cost = candidate.price - partExchange, cargoUsed = load(g), gearUsed = slotsUsed(g);
+  const stats = state => ({ hold: ship(state).hold, range: range(state), tank: ship(state).tank, hull: maxHull(state), turn: ship(state).turn, slots: ship(state).slots });
+  const reason = id === g.ship ? 'same' : cost > g.money ? 'cash' : cargoUsed > candidate.hold ? 'cargo' : gearUsed > candidate.slots ? 'gear' : null;
+  return { before: stats(g), after: stats({ ...g, ship: id }), partExchange, cost, price: candidate.price, cashAfter: g.money - cost, cargoUsed, gearUsed, reason };
+}
+export function swapShip(g, id) { const q = shipQuote(g, id); if (!q || q.reason) return false; g.money -= q.cost; g.ship = id; g.hull = maxHull(g); g.wear = 0; g.fuel = SHIPS[id].tank; g.course = []; return true; }
 export function toggleSaved(g, id) { const i = g.saved.indexOf(id); if (i >= 0) g.saved.splice(i, 1); else g.saved.push(id); return i < 0; }
 export { settled, closed };
