@@ -32,14 +32,24 @@ const hub = HubBridge.createBridge(window, scanPrefs, voice, { onSettings() { sc
 touch = !hub.embedded && matchMedia('(pointer: coarse)').matches;
 const setup = () => ({ auto: scanPrefs.mode === 'auto', brake: scanPrefs.brake, parking: scanPrefs.parking, touch, ...C.switchNames(hub.embedded, () => localStorage.getItem('switch-hub-v1')) });
 function display(d) { game.dataset.mark = d.highlight || 'yellow'; game.classList.toggle('contrast', !!d.highContrast); game.classList.toggle('large', !!d.largeText); if (typeof d.reducedMotion === 'boolean' && saved.still === undefined) still = d.reducedMotion; }
-function help() { $('help').textContent = C.helpLine(setup(), { parked: scan.state.parked, braked: scan.state.braked }); }
-function highlight({ items: list, index, braked }) {
-  const it = list[index]; let active = null;
+function help() {
+  const { parked, braked, index, items } = scan.state;
+  $('help').textContent = C.helpLine(setup(), { parked, braked, neutral: index < 0 && items.length > 0 });
+}
+function highlight({ items: list, index, braked, parked }) {
+  const it = list[index], hadChoice = !!$('menu').querySelector('.sel'); let active = null;
   for (const b of $('menu').children) { const selected = b.dataset.id === it?.id; b.classList.toggle('sel', selected); if (selected) active = b; }
   // Normal play fits a single screen. At enlarged text or a very small
   // viewport, reveal the active choice without another switch press.
   if (active) { const box = active.getBoundingClientRect(); if (box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth) active.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }); }
-  game.classList.toggle('braked', braked); $('help').textContent = C.helpLine(setup(), { parked: scan.state?.parked, braked });
+  game.classList.toggle('braked', braked); help();
+  // A real blank stop is intentionally silent for the game's speech and still
+  // inert on Select. Clear the old choice in the screen-reader live region
+  // without invoking synthesis, changing scan timing, or replacing the new
+  // screen's own description (new menus have no previous .sel).
+  if (hadChoice && !it && !parked && list.length) {
+    $('announcer').textContent = C.helpLine({ ...setup(), touch: false }, { neutral: true });
+  }
   const id = it ? it.look ?? null : null; if (id !== looked) { looked = id; markTile(id); (room.on ? room : scene)?.look(id); if (room.on && guest) scene?.look(id); }
 }
 const byTouch = on => { if (touch !== on) { touch = on; help(); } };
