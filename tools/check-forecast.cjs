@@ -70,8 +70,15 @@ async function layout(page){
    assert.equal(accepted.jobs.length,1);assert.equal(accepted.jobs[0].id,job.id);
    for(const k of ['money','fuel','day','sys','at'])assert.equal(accepted[k],before[k],k+' changed before travel');
    await go('forecast');assert.match(await page.textContent('#text'),new RegExp('Arrive day '+(q.arrival+1)));
+   await go('back');await go('back');await go('back');await go('log');await go('jobs');await layout(page);
+   const deadline=A.deadlineNote(accepted,accepted.jobs[0]);
+   assert.ok((await page.locator('#menu button').first().innerText()).includes(deadline),'My jobs omits the deadline');
+   if(!auto)await page.keyboard.press('Space',{delay:20});
+   await page.waitForFunction(id=>document.querySelector('#menu .sel')?.dataset.id===id,job.id,{timeout:10000});
+   assert.ok((await page.textContent('#announcer')).includes(deadline),'The focused job must announce its deadline');
+   assert.equal(await raw(),JSON.stringify(accepted),'Reviewing My jobs changed the journey');
    assert.deepEqual(errors,[]);
-   console.log(width+'x'+height+': '+(auto?'one':'two')+' switch route, money, refuel stops, read-only forecast and acceptance');
+   console.log(width+'x'+height+': '+(auto?'one':'two')+' switch route, money, refuel stops, read-only forecast, acceptance and visible/spoken deadline');
    await ctx.close();
   }
   // The planned buy itself is still a separate choice; travel must not start automatically.

@@ -42,16 +42,16 @@ const server = http.createServer((q, r) => {
     ok(await f.evaluate(() => { const g = document.getElementById('game'); return g.classList.contains('contrast') && g.classList.contains('large') && g.dataset.mark === 'cyan'; }), 'display settings were not used');
     ok(await f.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'large text does not fit');
     await f.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }))); await f.evaluate(() => dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }))); // back to switches, after the taps above
-    await send('narbe-scan-settings-changed', { autoScan: true, scanInterval: 1000 }); await page.waitForTimeout(150); ok(/^Wait for the highlight, then press your switch|^Parked/.test(await f.textContent('#help')), 'one-switch scanning from the hub was not used');
+    await send('narbe-scan-settings-changed', { autoScan: true, scanInterval: 1000 }); await page.waitForTimeout(150); ok(/^(?:Wait for the highlight, then press your switch|Nothing highlighted\. Wait for the highlight|Parked)/.test(await f.textContent('#help')), 'one-switch scanning from the hub was not used');
     await send('narbe-scan-settings-changed', { autoScan: false }); await page.waitForTimeout(100);
     for (const r of [/^Logbook/, /Title/, /^Exit game/]) await tap(r);
     await page.waitForTimeout(600); ok(!page.frames().some(x => x.url().includes(`/${ID}/`)), 'Exit did not go back to the hub'); await shot('back');
     await page.reload(); f = await start(page); ok((await labels())[0] === 'Carry on', 'the journey was not kept for this player'); await page.context().close();
     // Players with their own switches: pressing them must work, and the words must name roles, never keys.
     for (const [name, prefs, help, lesson] of [
-      ['keys', { autoScan: false, nextKey: 'KeyF', selectKey: 'KeyJ' }, /^Next switch moves\. Select switch chooses\./, /^Next switch moves the .* highlight\. Select switch chooses\./],
-      ['clicks', { autoScan: false, nextKey: 'MouseLeft', selectKey: 'MouseRight' }, /^Next switch moves\. Select switch chooses\./, /^Next switch moves the .* highlight\. Select switch chooses\./],
-      ['one switch', { nextKey: 'KeyF', selectKey: 'KeyJ', autoScan: true, scanInterval: 1000 }, /^Wait for the highlight, then press your switch\.$/, /moves by itself\. When it is on what you want, press your switch\./],
+      ['keys', { autoScan: false, nextKey: 'KeyF', selectKey: 'KeyJ' }, /^(?:Next switch moves\. Select switch chooses\.|Nothing highlighted\. Press your Next switch to move\.)/, /^Next switch moves the .* highlight\. Select switch chooses\./],
+      ['clicks', { autoScan: false, nextKey: 'MouseLeft', selectKey: 'MouseRight' }, /^(?:Next switch moves\. Select switch chooses\.|Nothing highlighted\. Press your Next switch to move\.)/, /^Next switch moves the .* highlight\. Select switch chooses\./],
+      ['one switch', { nextKey: 'KeyF', selectKey: 'KeyJ', autoScan: true, scanInterval: 1000 }, /^(?:Wait for the highlight, then press your switch|Nothing highlighted\. Wait for the highlight)\.$/, /moves by itself\. When it is on what you want, press your switch\./],
       ['parked', { autoScan: true, scanInterval: 1000, parking: 'auto' }, /^Parked\. Press your switch to start scanning\.$/, /^Press your switch to start the .* highlight moving\./],
     ]) {
       const p = await open(prefs), g = await start(p), h = await g.textContent('#help'); ok(help.test(h), `${name}: the help line says "${h}"`);

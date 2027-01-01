@@ -54,6 +54,29 @@ const PORT = 8174, URL = 'http://127.0.0.1:' + PORT + '/', pause = ms => new Pro
         assert.deepEqual(result,[],width+'x'+height+' '+await p.textContent('#title'));
       }
       const small=width===320;
+      // The reported title and final help-page regressions: no residual
+      // choice announcement; selecting a blank cannot exit or change pages.
+      const press = async key => { await p.keyboard.press(key,{delay:15});await pause(90); };
+      const assertBlank = async title => {
+        assert.equal(await p.locator('#menu button.sel').count(),0);
+        assert.match(await p.textContent('#help'),/^Nothing highlighted/);
+        assert.match(await p.textContent('#announcer'),/^Nothing highlighted/);
+        await press('Enter');
+        assert.equal(await p.textContent('#title'),title);
+        assert.equal(await p.locator('#menu button.sel').count(),0);
+        assert.equal(await p.evaluate(()=>window.speechCalls.length),0);
+      };
+      for(const _ of await ids()) await press('Space');
+      await press('Space'); await assertBlank('Far Lantern');
+      if(width===1280) {
+        await select('how');
+        for(let i=0;i<10;i++) await select('go');
+        assert.match(await p.textContent('#text'),/^Fuel:/);
+        assert.equal(await p.locator('#menu button b').allTextContents().then(a=>a.join()),'Done');
+        await press('Space'); await press('Space'); await assertBlank('How to play');
+        assert.match(await p.textContent('#text'),/^Fuel:/);
+        await select('back');
+      }
       await fit(small);await select('go');await fit(small);
       const home=await ids();assert.ok(home.includes('board')&&home.includes('market')&&home.includes('map')&&home.includes('log'));
       const fuel=await p.locator('#gauges .metered').filter({hasText:'Fuel'}).evaluate(e=>[e.querySelector('dd').textContent,e.querySelector('i').getAttribute('aria-hidden'),parseFloat(e.querySelector('i').style.getPropertyValue('--reading'))]);

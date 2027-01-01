@@ -318,9 +318,23 @@ function selling(page = 0) {
 function ships(page = 0) {
   show('Other ships', `You fly the ${R.SHIPS[g.ship].name}, worth ${num(R.tradeIn(g))} marks in part exchange. These prices already take that off.`, [...paged(Object.entries(R.SHIPS).filter(([k]) => k !== g.ship).sort((a, b) => a[1].price - b[1].price).map(([k, s]) => ({ id: k, look: k, label: s.name, note: `${num(Math.max(0, s.price - R.tradeIn(g)))} marks. Carries ${s.hold}, jumps ${s.range}`, activate: () => hull(k) })), page, ships), back(() => yard())], { pic: ['room', { name: 'hangar', ship: g.ship, ships: Object.keys(R.SHIPS), or: ['yard', { ship: g.ship }] }] });
 }
-function hull(k) {
-  const s = R.SHIPS[k], cost = s.price - R.tradeIn(g), why = cost > g.money ? `You have ${num(g.money)}, so you need ${num(cost - g.money)} more.` : R.load(g) > s.hold ? 'Sell some cargo first: it will not all fit.' : R.slotsUsed(g) > s.slots ? 'She has no room for all your gear. Take some out first.' : '';
-  show(s.name, `${s.about} Carries ${s.hold} tonnes, jumps ${s.range} light years, and holds fuel for ${s.tank}. Hull ${s.hull}, nimbleness ${s.turn} of 5, room for ${s.slots} gear. She costs ${num(s.price)} marks. Your ${R.SHIPS[g.ship].name} pays ${num(R.tradeIn(g))} of that, ${cost > 0 ? `leaving ${num(cost)}` : `and you get ${num(-cost)} back`}. ${why}`, [!why && { id: 'buy', label: 'Swap ships', note: cost > 0 ? `${num(cost)} marks` : `You get ${num(-cost)} marks back`, activate() { R.swapShip(g, k); save(); home(`The ${s.name} is yours, with a full tank.`); } }, back(() => ships())], { pic: ['room', { name: 'hangar', ship: k, or: ['yard', { ship: k }] }] });
+function shipWhy(q) {
+  return q.reason === 'cash' ? `You have ${num(g.money)}, so you need ${num(-q.cashAfter)} more.` : q.reason === 'cargo' ? 'Sell some cargo first: it will not all fit.' : q.reason === 'gear' ? 'She has no room for all your gear. Take some out first.' : q.reason === 'same' ? 'You already fly her.' : '';
+}
+const shipPic = k => ['room', { name: 'hangar', ship: k, or: ['yard', { ship: k }] }];
+function hull(k, keep = null) {
+  const s = R.SHIPS[k], q = R.shipQuote(g, k), { cost } = q, why = shipWhy(q);
+  show(s.name, `${s.about} Carries ${s.hold} tonnes, jumps ${s.range} light years, and holds fuel for ${s.tank}. Hull ${s.hull}, nimbleness ${s.turn} of 5, room for ${s.slots} gear. She costs ${num(s.price)} marks. Your ${R.SHIPS[g.ship].name} pays ${num(q.partExchange)} of that, ${cost > 0 ? `leaving ${num(cost)}` : `and you get ${num(-cost)} back`}. ${why}`, [!why && { id: 'buy', label: 'Swap ships', note: cost > 0 ? `${num(cost)} marks` : `You get ${num(-cost)} marks back`, activate() { R.swapShip(g, k); save(); home(`The ${s.name} is yours, with a full tank.`); } }, { id: 'compare', label: `Compare with ${R.SHIPS[g.ship].name}`, note: 'Capacity, flight and cash', activate: () => compareShip(k) }, back(() => ships())], { pic: shipPic(k), keep });
+}
+function compareShip(k, page = 0) {
+  const q = R.shipQuote(g, k), { before, after, cost } = q, names = `${R.SHIPS[g.ship].name} to ${R.SHIPS[k].name}.`;
+  const change = (key, label, unit = '') => { const a = before[key], b = after[key], d = b - a; return `${label}: ${a} to ${b}${unit} (${d ? `${Math.abs(d)} ${d > 0 ? 'more' : 'less'}` : 'unchanged'}).`; };
+  const pages = [
+    `${names} ${change('hold', 'Cargo', ' tonnes')} ${change('range', 'Jump range', ' light years')} ${change('tank', 'Fuel tank', ' light years')} Carrying ${q.cargoUsed} tonnes now.`,
+    `${names} ${change('hull', 'Maximum hull')} ${change('turn', 'Nimbleness', ' of 5')} ${change('slots', 'Gear slots')} Gear uses ${q.gearUsed} slots. Range and maximum hull include the crew and gear you keep.`,
+    `${names} Price ${num(q.price)} marks. Trade-in ${num(q.partExchange)}. ${cost > 0 ? `Pay ${num(cost)} marks` : cost < 0 ? `Receive ${num(-cost)} marks` : 'Even exchange'}. Cash now ${num(g.money)}. ${q.cashAfter < 0 ? `Short by ${num(-q.cashAfter)} marks.` : `Cash ${q.reason ? 'if the swap can go ahead' : 'after swap'}: ${num(q.cashAfter)} marks.`} ${shipWhy(q)}${q.reason ? '' : ' Full hull and tank; the plotted course clears.'}`
+  ];
+  show('Ship comparison', pages[page], [page < pages.length - 1 && { id: 'next', label: 'Next page', note: `${page + 2} of ${pages.length}`, activate: () => compareShip(k, page + 1) }, page > 0 && { id: 'previous', label: 'Previous page', activate: () => compareShip(k, page - 1) }, back(() => hull(k, 'compare'))], { pic: shipPic(k) });
 }
 function logbook(keep) { show('Logbook', `Day ${num(g.day + 1)}. You have visited ${many(g.seenCount, 'star')} and made ${many(g.trips, 'jump')}. You have finished ${many(g.done, 'job')}. Pilots call you: ${A.pilotName(g)}.`, [back(() => home(), 'Back to the ship'), { id: 'story', label: 'The story', note: g.story.end || S.title(g, S.current(g)), activate: () => tale() }, { id: 'jobs', label: 'My jobs', note: many(g.jobs.length, 'job'), activate: () => jobs() }, !(R.docked(g) && g.money < 100 && R.fuelNeed(g) > 0) && { id: 'shelf', label: 'Keepsakes', note: K.shelf(g).length ? many(K.shelf(g).length, 'thing') + ' on the shelf' : 'The shelf is empty', activate: () => shelf() }, { id: 'hand', label: `Flying: ${g.hand ? 'by hand' : 'autopilot'}`, note: g.hand ? 'You steer, with no hurry' : 'Change this to steer yourself', activate() { g.hand = !g.hand; save(); logbook('hand'); } }, { id: 'stand', label: 'Standing', note: 'What the powers think of you', activate: standing }, { id: 'set', label: 'Settings', note: 'Switches, speech, movement', activate: () => settings(() => logbook()) }, R.docked(g) && g.money < 100 && R.fuelNeed(g) > 0 && { id: 'boat', label: 'Call the fuel boat', note: `${num(R.boatCost(g))} marks, 10 days`, activate() { R.fuelBoat(g); save(); home('The fuel boat came, with soup. The tank is full.'); } }, { id: 'title', label: 'Title screen', note: 'Your journey is saved', activate: title }], { keep: typeof keep === 'string' ? keep : null, pic: cabinPic }); }
 
@@ -355,7 +369,7 @@ function after(i) {
 }
 
 // ---- Jobs ----
-const at = (sys, n) => `${detail(sys).stations[n].name}, ${system(sys).name}`, by = j => `Wanted by day ${num(j.due + 1)}: ${many(Math.max(0, j.due - g.day), 'day')} from now.${['parcel', 'people', 'quiet'].includes(j.kind) ? ' Half pay if late.' : ''}`;
+const at = (sys, n) => `${detail(sys).stations[n].name}, ${system(sys).name}`, by = j => `${A.deadlineNote(g, j)}.${g.day <= j.due && ['parcel', 'people', 'quiet'].includes(j.kind) ? ' Half pay if late.' : ''}`;
 // A job that belongs to this star. What happens is saved at once.
 function errand(j) {
   const t = L.text(j), s = L.stepOf(j), end = r => { sound.play('job'); save(); if (!r) return home(`Next: ${L.stepOf(j).goal}`); show(t.title, `${r.say} You are paid ${num(r.pay)} marks.`, [{ id: 'go', label: 'Go on', activate: () => newThing(K.shelf(g).find(k => k.id === j.key), () => home()) }]); };
@@ -399,7 +413,7 @@ function jobForecast(j,q,from,page=0) {
   ],{pic:personPic(j.who,'crew')});
 }
 
-function jobs(page = 0) { show('My jobs', g.jobs.length ? 'Choose a job to see it again, or to set a course.' : 'You have no jobs. Look at the Notice board in any station.', [...paged(g.jobs.map(j => ({ id: j.id, look: j.id, label: JOB[j.kind](j)[0], note: `${num(j.pay)} marks. ${farOff(j)}`, activate: () => job(j, () => jobs(page)) })), page, jobs), back(() => logbook())], g.jobs.length ? { pic: boardPic(g.jobs, page, null) } : { pic: cabinPic }); }
+function jobs(page = 0) { show('My jobs', g.jobs.length ? 'Choose a job to see it again, or to set a course.' : 'You have no jobs. Look at the Notice board in any station.', [...paged(g.jobs.map(j => ({ id: j.id, look: j.id, label: JOB[j.kind](j)[0], note: `${num(j.pay)} marks. ${farOff(j)}. ${A.deadlineNote(g, j)}`, activate: () => job(j, () => jobs(page)) })), page, jobs), back(() => logbook())], g.jobs.length ? { pic: boardPic(g.jobs, page, null) } : { pic: cabinPic }); }
 function standing() { const l = Object.entries(A.POWERS).map(([k, p]) => ({ id: k, look: k, label: p.name, note: k === 'free' ? 'Trusts nobody, likes everybody' : `${A.rankName(g, k)}${g.fines[k] ? `. You owe ${num(g.fines[k])}` : ''}`, activate() { const t = `${p.about} ${p.bans.length ? `They ban ${p.bans.map(b => GOOD(b).toLowerCase()).join(', ')}.` : 'They ban nothing.'}`; $('text').textContent = t; speech.speak(t); scan.update(items, { focusId: k }); } })); show('Standing', 'Three powers share the settled stars, and the Free Harbours belong to none of them.', [...l, back(() => logbook())], { pic: ['room', { name: 'standing' }] }); }
 
 // ---- The back door ----
