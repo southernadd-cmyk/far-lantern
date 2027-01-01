@@ -17,3 +17,18 @@ test('smuggling pays, and carries a risk', () => { const g = at({ sys: 'r:barnar
 test('gear fits, comes out, and never makes money', () => { const g = at({ ship: 'magpie', money: 1e5 }); for (const k of Object.keys(R.GEAR)) { const m = g.money; if (A.fit(g, k)) { A.unfit(g, k); assert.ok(g.money < m); } } assert.ok(A.fitWhy(g, 'sunline')); g.gear.wick = 1; assert.equal(R.range(g), 15); });
 test('mining and diggers fill the hold but no further', () => { const g = at({ sys: 'r:sol', at: 'b0', landed: true }); g.gear = { drill: 1, digger: 1 }; assert.ok(A.mine(g).n > 0); assert.ok(A.plant(g)); g.day += 300; A.collect(g); while (A.mine(g)); assert.equal(R.space(g), 0); assert.equal(A.collect(g), 0); });
 test('a long wandering life stays valid', () => { const seen = {}; for (let s = 1; s <= 6; s++) { const g = at({ seed: s * 99 }); for (let i = 0; i < 120; i++) { const n = G.within(R.here(g), Math.min(g.fuel, R.range(g))); if (!n.length) { R.fuelBoat(g); continue; } R.jump(g, n[i % n.length].s.id); const e = A.meet(g, 'jump'); if (e) { seen[e.type] = (seen[e.type] || 0) + 1; if (e.type === 'patrol') A.inspect(g); else if (e.type === 'help') { if (!A.help(g)) A.payToll(g); } else if (e.type === 'trader') g.event = null; else { A.begin(g); let r, k = 0; do r = A.order(g, A.odds(g).fire ? 'fire' : 'dodge'); while (!r.over && k++ < 300); } } if (G.settled(R.here(g))) { R.fly(g, 0); A.arrive(g); const o = A.offers(g).find(j => !A.cannot(g, j)); if (o) A.take(g, o); if (A.repairCost(g) <= g.money) A.repair(g); R.refuel(g); } assert.ok(R.valid(JSON.parse(JSON.stringify(g)))); assert.ok(g.money >= 0); } } console.log(seen); });
+
+test('My jobs deadlines use the current calendar, distinguish overdue delivery and local jobs', () => {
+  const g = at({ day: 9 });
+  for (const kind of ['parcel', 'people', 'quiet', 'wanted', 'hunt', 'survey']) {
+    assert.equal(A.deadlineNote(g, {kind, due: 12}), 'Due day 13, 3 days left');
+    assert.equal(A.deadlineNote(g, {kind, due: 10}), 'Due day 11, 1 day left');
+    assert.equal(A.deadlineNote(g, {kind, due: 9}), 'Due today, day 10');
+    assert.equal(A.deadlineNote(g, {kind, due: 8}), `Past due day 9${['parcel', 'people', 'quiet'].includes(kind) ? ', half pay' : ''}`);
+  }
+  assert.equal(A.deadlineNote(g, {kind: 'local'}), 'No deadline');
+  assert.equal(A.deadlineNote(g, {kind: 'local', due: 0}), 'No deadline');
+  assert.equal(A.deadlineNote(g, {kind: 'parcel'}), 'Deadline unknown');
+  const job = Object.freeze({kind: 'parcel', due: 10});
+  assert.equal(A.deadlineNote(Object.freeze(g), job), 'Due day 11, 1 day left');
+});

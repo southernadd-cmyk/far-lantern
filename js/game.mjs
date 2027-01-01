@@ -345,7 +345,7 @@ function after(i) {
 }
 
 // ---- Jobs ----
-const at = (sys, n) => `${detail(sys).stations[n].name}, ${system(sys).name}`, by = j => `Wanted by day ${num(j.due + 1)}: ${many(Math.max(0, j.due - g.day), 'day')} from now.${['parcel', 'people', 'quiet'].includes(j.kind) ? ' Half pay if late.' : ''}`;
+const at = (sys, n) => `${detail(sys).stations[n].name}, ${system(sys).name}`, by = j => `${A.deadlineNote(g, j)}.${g.day <= j.due && ['parcel', 'people', 'quiet'].includes(j.kind) ? ' Half pay if late.' : ''}`;
 // A job that belongs to this star. What happens is saved at once.
 function errand(j) {
   const t = L.text(j), s = L.stepOf(j), end = r => { sound.play('job'); save(); if (!r) return home(`Next: ${L.stepOf(j).goal}`); show(t.title, `${r.say} You are paid ${num(r.pay)} marks.`, [{ id: 'go', label: 'Go on', activate: () => newThing(K.shelf(g).find(k => k.id === j.key), () => home()) }]); };
@@ -389,7 +389,7 @@ function jobForecast(j,q,from,page=0) {
   ],{pic:personPic(j.who,'crew')});
 }
 
-function jobs(page = 0) { show('My jobs', g.jobs.length ? 'Choose a job to see it again, or to set a course.' : 'You have no jobs. Look at the Notice board in any station.', [...paged(g.jobs.map(j => ({ id: j.id, look: j.id, label: JOB[j.kind](j)[0], note: `${num(j.pay)} marks. ${farOff(j)}`, activate: () => job(j, () => jobs(page)) })), page, jobs), back(() => logbook())], g.jobs.length ? { pic: boardPic(g.jobs, page, null) } : { pic: cabinPic }); }
+function jobs(page = 0) { show('My jobs', g.jobs.length ? 'Choose a job to see it again, or to set a course.' : 'You have no jobs. Look at the Notice board in any station.', [...paged(g.jobs.map(j => ({ id: j.id, look: j.id, label: JOB[j.kind](j)[0], note: `${num(j.pay)} marks. ${farOff(j)}. ${A.deadlineNote(g, j)}`, activate: () => job(j, () => jobs(page)) })), page, jobs), back(() => logbook())], g.jobs.length ? { pic: boardPic(g.jobs, page, null) } : { pic: cabinPic }); }
 function standing() { const l = Object.entries(A.POWERS).map(([k, p]) => ({ id: k, look: k, label: p.name, note: k === 'free' ? 'Trusts nobody, likes everybody' : `${A.rankName(g, k)}${g.fines[k] ? `. You owe ${num(g.fines[k])}` : ''}`, activate() { const t = `${p.about} ${p.bans.length ? `They ban ${p.bans.map(b => GOOD(b).toLowerCase()).join(', ')}.` : 'They ban nothing.'}`; $('text').textContent = t; speech.speak(t); scan.update(items, { focusId: k }); } })); show('Standing', 'Three powers share the settled stars, and the Free Harbours belong to none of them.', [...l, back(() => logbook())], { pic: ['room', { name: 'standing' }] }); }
 
 // ---- The back door ----
