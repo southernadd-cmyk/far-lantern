@@ -22,6 +22,12 @@ jobs:
       - run: npm test
       # Only what the game needs is published.
       - run: mkdir site && cp -r index.html hub.config.json site.webmanifest cover.webp share.png favicon.svg favicon-48.png apple-touch-icon.png icon-512.png style.css js assets vendor CREDITS.md README.md site/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/art-requirements.txt
+      - run: python -m unittest discover -s tests -p 'test_playable_art.py'
+      - run: python tools/optimize-playable-art.py --stage site
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

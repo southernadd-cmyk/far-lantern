@@ -46,3 +46,7 @@ Everyone whose work is in the game is thanked in [CREDITS.md](CREDITS.md). The b
 ### Clay cockpit presentation
 
 The original clay scenery, characters and ships remain unchanged. At roomy desktop sizes the scene sits in a framed viewport beside a single switch-scanned command console, with separate labelled instrument readings for fuel, cargo and combat. Short landscape and portrait use a compact console below the scene; enlarged text can reflow and scroll when required. The segmented instrument fills repeat the existing numeric readings and are not controls. Scan order, speech, rules, saves and action IDs are unchanged. The browser regression checks the real scene, map and market, screen fit, highlight behaviour and access presentation in addition to the route forecast journey.
+
+### Playable art size
+
+The Pages build keeps the repository's original clay artwork intact, then compresses station and room backdrops in the staged site. It retains the original when a candidate does not meet the display-size quality and savings checks. Character sprites, buttons, ship art and other assets are unchanged. Both ordinary online play and any offline release must use this same published asset set; an offline manifest must be generated after the artwork step, not from the source directory. Run `python -m pip install -r tools/art-requirements.txt` and `python tools/optimize-playable-art.py --stage site` after copying the original playable files into `site/` to reproduce the release step.
