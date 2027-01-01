@@ -26,13 +26,24 @@ let still = saved.still ?? matchMedia('(prefers-reduced-motion: reduce)').matche
 const savePrefs = () => store.write('prefs', { scan: scanPrefs, voice, still, sound: loud }), save = () => store.write('run', g);
 const setTimer = (f, ms) => setTimeout(f, ms), clearTimer = t => clearTimeout(t);
 const speech = GameSpeech.createSpeech(voice, { synth: window.speechSynthesis, Utterance: window.SpeechSynthesisUtterance, setTimer, clearTimer, announce: t => { $('announcer').textContent = t; } });
+let offlineScreenBase = null;
 let last = 0, drew = 0, items = [], looked = null, trip = null, touch = false, scene = null, aloft = false; // aloft: under way. The save already says you have arrived, so it cannot tell
-const scan = ScanCore.createScanner({ prefs: scanPrefs, now: () => performance.now(), setTimer, clearTimer, speak: (t, d) => speech.speak(t, d), say: t => speech.speak(t), render: highlight, isHidden: () => document.hidden });
+const scan = ScanCore.createScanner({ prefs: scanPrefs, now: () => performance.now(), setTimer, clearTimer, speak: (t, d) => speech.speak(t, () => { refreshOfflineNotice(); d?.(); }), say: t => speech.speak(t, refreshOfflineNotice), render: highlight, isHidden: () => document.hidden });
 const hub = HubBridge.createBridge(window, scanPrefs, voice, { onSettings() { scan.prefsChanged({ fromHub: true }); help(); }, onDisplay: display });
 touch = !hub.embedded && matchMedia('(pointer: coarse)').matches;
 const setup = () => ({ auto: scanPrefs.mode === 'auto', brake: scanPrefs.brake, parking: scanPrefs.parking, touch, ...C.switchNames(hub.embedded, () => localStorage.getItem('switch-hub-v1')) });
 function display(d) { game.dataset.mark = d.highlight || 'yellow'; game.classList.toggle('contrast', !!d.highContrast); game.classList.toggle('large', !!d.largeText); if (typeof d.reducedMotion === 'boolean' && saved.still === undefined) still = d.reducedMotion; }
+function refreshOfflineNotice() {
+  if (offlineScreenBase === null) return;
+  const notice = speech.offlineNotice();
+  const text = offlineScreenBase + (notice ? ` ${notice}. Text remains available.${$('title').textContent === 'Settings' ? ' Your saved voice is unchanged.' : ''}` : '');
+  if ($('text').textContent !== text) $('text').textContent = text;
+  return text;
+}
+window.speechSynthesis?.addEventListener?.('voiceschanged', refreshOfflineNotice);
+addEventListener('online', refreshOfflineNotice); addEventListener('offline', refreshOfflineNotice);
 function help() {
+  refreshOfflineNotice();
   const { parked, braked, index, items } = scan.state;
   $('help').textContent = C.helpLine(setup(), { parked, braked, neutral: index < 0 && items.length > 0 });
 }
@@ -126,7 +137,9 @@ function fill() {
     b.addEventListener('click', () => { byTouch(true); speech.cancel(); items.find(x => x.id === it.id)?.activate(); }); return b; }));
 }
 function show(title, text, list, { pic, keep = null } = {}) {
-  trip = null; sound.duck(false); if (pic) picture(...pic); $('title').textContent = title; $('text').textContent = text; gauges();
+  trip = null; sound.duck(false); if (pic) picture(...pic); $('title').textContent = title; $('text').textContent = text;
+  offlineScreenBase = title === 'Far Lantern' || title === 'Settings' ? text : null;
+  text = refreshOfflineNotice() ?? text; gauges();
   items = list.filter(Boolean).map(it => ({ ...it, activate() { sound.play('tap'); it.activate(); }, speak: it.note ? `${it.label}. ${it.note}` : it.label })); fill(); if (window.scrollY > 0) window.scrollTo(0, 0); sound.engine(0); scan.open(items, { keepId: keep, say: `${title}. ${text}` });
 }
 function gauges() {
