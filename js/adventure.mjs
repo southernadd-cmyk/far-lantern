@@ -45,6 +45,15 @@ export function offers(g) {
   }
   return out.slice(0, 6);
 }
+// The day in a save is zero-based; the captain's displayed calendar is one-based.
+export function deadlineNote(g, j) {
+  if (j.kind === 'local') return 'No deadline';
+  if (!Number.isFinite(j.due)) return 'Deadline unknown';
+  const day = (j.due + 1).toLocaleString('en-GB'), left = j.due - g.day;
+  if (left < 0) return `Past due day ${day}${['parcel', 'people', 'quiet'].includes(j.kind) ? ', half pay' : ''}`;
+  if (left === 0) return `Due today, day ${day}`;
+  return `Due day ${day}, ${left.toLocaleString('en-GB')} ${left === 1 ? 'day' : 'days'} left`;
+}
 export const cannot = (g, j) => j.kind !== 'local' && g.jobs.filter(x => x.kind !== 'local').length >= 6 ? 'You already have six jobs.' : j.kind === 'people' && cabins(g) < j.people ? `You need ${j.people} free cabin${j.people > 1 ? 's' : ''}. The shipyard fits them.` : j.kind === 'quiet' && R.space(g) < j.tonnes ? `You need room for ${j.tonnes} tonnes.` : '';
 export function take(g, j) { if (cannot(g, j)) return false; g.jobs.push(j); if (j.kind !== 'local') g.taken.push(j.id); if (g.taken.length > 60) g.taken.shift(); return true; }
 function pay(g, j, news) { const late = g.day > j.due, p = late ? Math.round(j.pay / 2) : j.pay; g.money += p; g.best = Math.max(g.best, g.money); g.done++; like(g, j.from, late ? 1 : j.kind === 'hunt' ? 4 : 2); g.jobs.splice(g.jobs.indexOf(j), 1); news.push(`${j.who} paid you ${p.toLocaleString('en-GB')} marks${late ? ', half because it was late' : ''}.`); }
